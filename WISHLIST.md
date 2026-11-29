@@ -449,6 +449,68 @@ the Summary.
 
 ---
 
+## `release export`: the notes tree takes untracked files
+
+**Wanted by** the pyramids computation paper (Paper VI), release `computation-v0.1`, 2026-11-28.
+
+`copy_notes_tree` (`linkage/release.py`) copies every non-PDF file under the module's reviews
+directory from the disk, whether git tracks it or not. The draft export, run from a session
+worktree, took two untracked pastes of a review's raw output and two source archives of a review
+build (`review-build-r3-source*.zip`) into `notes/reviews/`. They were removed by hand. The release
+export, from the main checkout, happened to have none, but only because that checkout held no such
+files. A public export should never depend on that.
+
+- **Suggested shape.** Take the files `git ls-files <reviews>` lists (less PDFs, as now). Or warn on
+  each untracked file and leave it out, so that the dry run names them.
+
+Records: the pyramids repository, `records/pyramids/RELEASE-prep-computation-v0.1.md`, "The draft
+export".
+
+---
+
+## process: the AI figures' method written down, so that a rerun is the same method
+
+**Wanted by** the pyramids computation paper (Paper VI), release `computation-v0.1`, 2026-11-29.
+
+The statement on the use of AI prints figures that are re-derived at every release. No script was
+saved at the first derivation, and `PROCESS.md` "By the numbers" described the method only loosely.
+At the release preparation the archivist rebuilt the method from that description and got 14.5 to
+90.4 to 1. Rerun at the earlier cut, its typed words came to 1,866 against the record's 2,501, and
+its ceiling counted a hub session of another paper in place of the coordinating session. At the
+freeze a second rebuild reproduced the earlier cut to the word, and the figures became 12.9 to
+75.6. A provisional figure drifted by 15 on the high end before anything was printed.
+
+- **The rule.** A derivation of the figures states its method in the process account precisely
+  enough to rerun: which sessions are in the core and the ceiling (by rule, with the exceptions
+  named), which typed turns are excluded (the notices, the briefs, the pasted blocks, by how they
+  open), and what active time is. The next derivation first reruns the method at the previous cut
+  and checks it reproduces the record, before computing the new cut.
+- **Where it belongs.** `PROCESS.md` (article-kit) at pass 5 and at the release's freeze, and the
+  archivist's agent definition.
+
+Records: the pyramids repository, `records/pyramids/PROCESS.md` "By the numbers" (the method as
+now written), `records/pyramids/RELEASE-prep-computation-v0.1.md`, item 4.
+
+---
+
+## `release export --build`: a transient read failure in the shared store
+
+**Wanted by** the pyramids computation paper (Paper VI), release `computation-v0.1`, 2026-11-29.
+
+The first `--build` of the export (3,717 jobs, from scratch, on the laptop) failed on eight modules
+at the same moment, each on "failed to read file" for a mathlib `.olean.private` in the shared
+store. The files were intact, unchanged for two months. The same command rerun passed, and Lake
+rebuilt only what was left. The theory export's build of 3,771 jobs on the same machine had not
+failed this way.
+
+- **Suggested shape.** On a `lake build` failure whose every error is "failed to read file" under
+  the store, rerun `lake build` once before reporting a failure; or document that one rerun is the
+  first thing to try (`RELEASE.md`, "Where the Lean build runs").
+
+Records: the pyramids repository, `records/pyramids/RELEASE-prep-computation-v0.1.md`, item 5.
+
+---
+
 *No other open requests.*
 
 ---
