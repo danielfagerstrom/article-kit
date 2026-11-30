@@ -62,6 +62,11 @@ SEEDED = {
     "repo/records-README.md": "records/README.md",
     # the draft part's directory, which `[article] phase = "draft"` requires (ADR-0002)
     "repo/draft-README.md": "draft/README.md",
+    # the Lean language server for sessions (`lean-lsp-mcp`). Seeded, never written by a session:
+    # Claude Code treats `.mcp.json` as a sensitive file, so an unattended session cannot write
+    # it, and every repository's copy is the same reviewed file. `--sync` writes it once
+    # `Formalization/` exists (PROCESS.md § 1, step 4).
+    "repo/mcp.json": ".mcp.json",
 }
 
 # the licence texts the Lean headers and the README name; written by `init` only, never by
@@ -140,7 +145,7 @@ def _absent_artifacts(root: Path) -> set[str]:
         gone |= {"blueprint", "scripts/build-blueprint.sh",
                  "claude/rules/blueprint.md", "claude/rules/ledger.md"}
     if not cfg.has("lean") or not cfg.lean.exists():
-        gone.add("claude/rules/lean.md")
+        gone |= {"claude/rules/lean.md", "repo/mcp.json"}
     if not cfg.listed("draft"):
         gone.add("repo/draft-README.md")
     return gone

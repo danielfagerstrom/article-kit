@@ -134,6 +134,22 @@ def test_sync_works_in_a_paper_only_repository(tmp_path):
     assert scaffold.drift(root) == []
 
 
+def test_sync_seeds_mcp_json_once_the_lean_project_exists(fresh):
+    """`.mcp.json` is the scaffold's, not a session's: an unattended session cannot write it
+    (Claude Code's sensitive files), so `--sync` writes it when `Formalization/` appears."""
+    mcp = fresh / ".mcp.json"
+    assert "lean-lsp-mcp" in mcp.read_text(encoding="utf-8")
+    mcp.unlink()
+    rc, out, err = run_cli("--root", str(fresh), "init", "--sync")
+    assert rc == 0, out + err
+    assert not mcp.exists()
+    (fresh / "Formalization").mkdir()
+    rc, out, err = run_cli("--root", str(fresh), "init", "--sync")
+    assert rc == 0, out + err
+    args = json.loads(mcp.read_text(encoding="utf-8"))["mcpServers"]["lean-lsp"]["args"]
+    assert args == ["lean-lsp-mcp", "--lean-project-path", "Formalization"]
+
+
 def _paper_only(tmp_path):
     root = tmp_path / "paper-only"
     (root / "paper").mkdir(parents=True)

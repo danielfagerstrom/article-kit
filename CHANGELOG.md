@@ -7,6 +7,13 @@ accumulates under Unreleased. A tag is what the article repositories pin: the re
 
 ## Unreleased
 
+- **`.mcp.json` comes from the scaffold** (2026-11-30). `linkage init` seeds it (`lean-lsp-mcp`
+  on `Formalization/`), and `--sync` writes it once `Formalization/` exists, as it does the Lean
+  session rules. Claude Code treats `.mcp.json` as a sensitive file, so an unattended session
+  cannot write it: Paper II's Lean project, opened on the queue's VM (hub Q-0916), was refused it
+  in two rounds and an interactive session had to write it. `PROCESS.md` § 1 step 4 now says
+  `linkage init --sync` after making `Formalization/`.
+
 - **"For every x" about a Lean identity between integrals needs the hypothesis** (2026-11-30).
   `WRITING.md` § 3: a printed statement transcribed from a Lean identity between integrals,
   `tsum`s or divisions with no integrability hypothesis says "at every x where either side
