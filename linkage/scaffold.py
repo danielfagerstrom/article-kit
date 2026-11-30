@@ -97,12 +97,12 @@ def scaffold_dir() -> Path:
 
 
 def kit_tag() -> str:
-    """The article-kit release this package is, as the tag the seeded workflows pin."""
-    from importlib.metadata import PackageNotFoundError, version
-    try:
-        return "v" + version("linkage")
-    except PackageNotFoundError:
-        return "v0.0.0"
+    """The article-kit release this package is, as the tag the seeded workflows pin.
+
+    Read from the package's own `__version__`, not the installed metadata: an editable install
+    freezes the metadata when it is made, so it can name a release long gone (Q-0898: v0.1.0)."""
+    from linkage import __version__
+    return "v" + __version__
 
 
 def sha(text: str) -> str:

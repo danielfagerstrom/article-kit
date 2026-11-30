@@ -367,7 +367,10 @@ def test_the_seeded_caller_pins_one_release_and_follows_the_declaration(tmp_path
     root.mkdir()
     scaffold.init(root, slug="fresh")
     text = (root / ".github" / "workflows" / "article.yml").read_text(encoding="utf-8")
+    import linkage
     tag = scaffold.kit_tag()
+    assert tag == "v" + linkage.__version__   # not the install metadata, which an editable install freezes
+    assert f"@{tag}\n" in text
     for wf in ("docs.yml", "manifest.yml", "lean.yml"):
         assert f"article-kit/.github/workflows/{wf}@{tag}\n" in text
     assert "linkage_ref: " + tag in text and "slug: fresh\n" in text
