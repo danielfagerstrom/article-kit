@@ -197,12 +197,14 @@ derivations and where they turn) must be on the page, not merely named.
 - **"Require", not "ask", for what an axiom system or a definition demands** ("(A8) required at
   one dilation"): "ask" there reads as an informality the paper does not intend. The question sense
   stays ("this section asks which stencils …"); `linkage prose register --asks` locates the other.
+- **A Lean identity between integrals, `tsum`s or divisions is "for every x" in print only with its
+  integrability hypothesis.** Lean gives a divergent one the value 0; print "at every x where either
+  side converges absolutely, and then both do". Witness: $r^{-1}1_{r<1} * g$ at the origin.
 - **Let displayed equations do the work.** Connecting prose stays short and functional. Do not
   narrate a calculation you can show.
 - **Keep the tools to what the argument consumes.** Develop only the machinery the results in front
   of the reader use; a general framework the article exercises only a slice of makes the text
-  harder, not more authoritative, and is deferred to the article that uses it (the author, on the
-  covariance framework in the SSF monograph: "keep the tools to what actually is needed").
+  harder, not more authoritative, and is deferred to the article that uses it.
 - **Illustrate generously.** The theory is geometric, and a schematic often carries a point better
   than a paragraph. A figure asserts nothing the text does not.
 - **No commentary on what is machine-checked in the body.** The trust-base subsection owns it (§ 4);
@@ -239,9 +241,7 @@ decisions, so each article's `adr/` records its own; this standard records that 
   disclosure rule is unchanged: nothing honesty-critical leaves § 1.1. The appendix adds detail to
   what § 1.1 says; it never holds a caveat, a gap or an assumption that § 1.1 does not state, and
   when it is unclear which side a sentence falls on, it stays in § 1.1. This is a rule about where
-  the disclosure is made, not a length budget. (Module C of `spatial-hemigroup-scale-space` had
-  four and a half pages here before the mathematics began; the moderate split above is what it
-  kept.)
+  the disclosure is made, not a length budget.
 - **Status is marked where it is claimed, with the right word**, in the sentence that would
   otherwise overstate; a draft's ⟨…⟩ mark is plain prose in print. *Proved elsewhere* (a
   record, a module, the literature): a reference, ⟨proved in …, printed in § k⟩. *Open*,
