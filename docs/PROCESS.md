@@ -95,8 +95,10 @@ Run from the hub or anywhere, once:
 3. Fill `CLAUDE.md`'s header (what the article is, where it sits) and nothing else yet.
 4. The Lean project, when the blueprint has its first nodes: `Formalization/` with a
    `lakefile.toml` that pins `scale-space-lean` at a tag; link the shared package store
-   (`python $WIKI_VAULT/lake-store.py link <repo>`); `.mcp.json` for `lean-lsp-mcp`
-   (`uvx lean-lsp-mcp --lean-project-path Formalization`).
+   (`python $WIKI_VAULT/lake-store.py link <repo>`); then `linkage init --sync`, which writes
+   `.mcp.json` for `lean-lsp-mcp` once `Formalization/` exists. The file comes from the scaffold,
+   never from a session: Claude Code treats it as sensitive, and an unattended session cannot
+   write it.
 5. CI: `linkage init` seeds `.github/workflows/article.yml`, the one caller of the reusable
    workflows (`docs.yml`, `manifest.yml`, `lean.yml`), pinned to the article-kit release that
    wrote it. What runs follows the `[article]` table. The drafts page (`/drafts/<site>/`) shows
