@@ -484,7 +484,17 @@ failed this way.
   the store, rerun `lake build` once before reporting a failure; or document that one rerun is the
   first thing to try (`RELEASE.md`, "Where the Lean build runs").
 
-Records: the pyramids repository, `records/pyramids/RELEASE-prep-computation-v0.1.md`, item 5.
+**It recurred, and one rerun was not enough** (the theory paper's `pyramids-v0.2`, 2026-11-30,
+3,790 jobs on the laptop, no other Lean process running, about 3 GB of 16 GB free). Three
+consecutive runs failed the same way, two through `--build` and one plain `lake build`, on 5, 4 and
+5 modules, each time on different intact files: `.olean.private` and plain `.olean`, in mathlib and
+once in plausible. Each run got further, from job 3,714 to 3,756. The fourth, a plain `lake build`,
+passed, and the `--build` rerun after it only checked the guard. So the shape above wants a bounded
+retry loop (three or more), and the build's parallelism is the likelier cause than the store.
+Running fewer jobs at once would test that, but `lake --help` (Lean 4.31) lists no jobs flag.
+
+Records: the pyramids repository, `records/pyramids/RELEASE-prep-computation-v0.1.md`, item 5, and
+`records/pyramids/RELEASE-prep-pyramids-v0.2.md`, item 5.
 
 ---
 
