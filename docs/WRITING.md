@@ -202,6 +202,13 @@ derivations and where they turn) must be on the page, not merely named.
 - **"Require", not "ask", for what an axiom system or a definition demands** ("(A8) required at
   one dilation"): "ask" there reads as an informality the paper does not intend. The question sense
   stays ("this section asks which stencils …"); `linkage prose register --asks` locates the other.
+- **A statement transcribed from a Lean identity between integrals, `tsum`s or divisions is not
+  "for every x" unless the Lean carries the hypothesis.** Lean gives a Bochner integral, a divergent
+  `tsum` and a division by zero the value 0, so an identity with no integrability hypothesis holds
+  everywhere only by junk values. Print "at every x where either side converges absolutely, and
+  then both do". For $f = r^{-1}1_{r<1} \in L^1(\mathbb R^2)$ the convolution $f * g$ diverges at
+  the origin, and "at every point" presupposes a value there; a referee found it by counterexample,
+  where the axiom report and `linkage check` cannot see it.
 - **Let displayed equations do the work.** Connecting prose stays short and functional. Do not
   narrate a calculation you can show.
 - **Keep the tools to what the argument consumes.** Develop only the machinery the results in front

@@ -7,6 +7,14 @@ accumulates under Unreleased. A tag is what the article repositories pin: the re
 
 ## Unreleased
 
+- **"For every x" about a Lean identity between integrals needs the hypothesis** (2026-11-30).
+  `WRITING.md` § 3: a printed statement transcribed from a Lean identity between integrals,
+  `tsum`s or divisions with no integrability hypothesis says "at every x where either side
+  converges absolutely, and then both do", because Lean gives the divergent case the value 0. From
+  the external review of the pyramids computation paper (round 2, 2026-11-28), where "at every
+  point" for a convolution failed at the origin for $r^{-1}1_{r<1}$. The fidelity-review card is
+  left for the author (`.claude/` is not writable unattended).
+
 - **An introduction names its reader, its aim and how far it gets** (2026-11-28).
   `PUBLICATION-TEMPLATE.md` § B.2's contract opens with the reader who would use the results and
   their problem, and asks for a passage, separate from the contributions, on what the paper set out
