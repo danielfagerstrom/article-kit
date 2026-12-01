@@ -351,9 +351,9 @@ Four rules govern any new statement:
    cannot afford, and it is why this file holds no reusable draft: a stale draft is instantiated by
    the next session and understates the work it is attached to.
 2. **Numbers come from `chronicler`, carrying the date they were computed** and their caveats: they
-   are lower bounds, and they have only ever moved upward as missing material was recovered. Never
-   restate a figure without re-deriving it, on a method written down and rerun at the previous cut
-   first ([`PROCESS.md`](PROCESS.md) § 8, pass 5).
+   are lower bounds on the agents' share, and they move as material is recovered and as the work
+   changes. Never restate a figure without re-deriving it, on a method written down and rerun at
+   the previous cut first ([`PROCESS.md`](PROCESS.md) § 8, pass 5).
 3. **Do not repeat the trust boundary.** The machine-checked subsection owns it (§ 4); the
    disclosure cites it.
 4. **Anonymity outranks completeness.** In a double-blind submission, describing who produced a
