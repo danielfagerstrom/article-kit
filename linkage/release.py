@@ -778,12 +778,38 @@ def redact_and_copy(src: Path, dst: Path) -> int:
     return n1 + n2
 
 
-def copy_notes_tree(src_dir: Path, dst_dir: Path) -> int:
+def _git_files(src_dir: Path, *flags: str) -> list[Path] | None:
+    """The paths `git ls-files <flags>` lists under `src_dir`, absolute; None when `src_dir` is
+    not inside a git checkout (or git is missing)."""
+    try:
+        r = subprocess.run(["git", "ls-files", "-z", *flags], cwd=src_dir, capture_output=True)
+    except OSError:
+        return None
+    if r.returncode != 0:
+        return None
+    return [src_dir / p for p in r.stdout.decode("utf-8", "replace").split("\0") if p]
+
+
+def copy_notes_tree(src_dir: Path, dst_dir: Path, warn=print) -> int:
     """`redact_and_copy`, file by file, over every regular file under `src_dir` (recursively),
-    at the same relative path under `dst_dir`. Returns the number of paths redacted."""
+    at the same relative path under `dst_dir`. Returns the number of paths redacted.
+
+    Inside a git checkout only the files git tracks are copied: an untracked file (a paste, a
+    review build's source archive, left in a session worktree) is named by `warn` and left out, so
+    a public export does not depend on what the working directory happens to hold. A file git
+    ignores is left out silently. A directory that is not a git checkout has no tracked set, so
+    every file on disk is copied, as before."""
+    tracked = _git_files(src_dir, "--cached")
+    if tracked is None:
+        files = [f for f in src_dir.rglob("*") if f.is_file()]
+    else:
+        files = [f for f in tracked if f.is_file()]
+        for f in _git_files(src_dir, "--others", "--exclude-standard") or []:
+            if f.is_file() and f.suffix.lower() != ".pdf" and "__pycache__" not in f.parts:
+                warn(f"notes: {f} is not tracked by git; not exported")
     n = 0
-    for f in sorted(src_dir.rglob("*")):
-        if f.is_file() and f.suffix.lower() != ".pdf" and "__pycache__" not in f.parts:
+    for f in sorted(files):
+        if f.suffix.lower() != ".pdf" and "__pycache__" not in f.parts:
             n += redact_and_copy(f, dst_dir / f.relative_to(src_dir))
     return n
 

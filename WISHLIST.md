@@ -426,25 +426,6 @@ wording. Records: the pyramids repository, `notes/HANDOFF.md` and `CHANGELOG.md`
 
 ---
 
-## `release export`: the notes tree takes untracked files
-
-**Wanted by** the pyramids computation paper (Paper VI), release `computation-v0.1`, 2026-11-28.
-
-`copy_notes_tree` (`linkage/release.py`) copies every non-PDF file under the module's reviews
-directory from the disk, whether git tracks it or not. The draft export, run from a session
-worktree, took two untracked pastes of a review's raw output and two source archives of a review
-build (`review-build-r3-source*.zip`) into `notes/reviews/`. They were removed by hand. The release
-export, from the main checkout, happened to have none, but only because that checkout held no such
-files. A public export should never depend on that.
-
-- **Suggested shape.** Take the files `git ls-files <reviews>` lists (less PDFs, as now). Or warn on
-  each untracked file and leave it out, so that the dry run names them.
-
-Records: the pyramids repository, `records/pyramids/RELEASE-prep-computation-v0.1.md`, "The draft
-export".
-
----
-
 ## process: the AI figures' method written down, so that a rerun is the same method
 
 **Wanted by** the pyramids computation paper (Paper VI), release `computation-v0.1`, 2026-11-29.

@@ -635,6 +635,44 @@ def test_reviews_redact_local_paths_wherever_they_are_in_the_tree(article_repo: 
     assert "reviews: 1 local path(s) replaced" in out
 
 
+def _git(cwd: Path, *args: str) -> None:
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+                   cwd=cwd, check=True, capture_output=True)
+
+
+def test_copy_notes_tree_leaves_out_an_untracked_file_and_names_it(tmp_path: Path, monkeypatch,
+                                                                   real_run) -> None:
+    monkeypatch.setattr(subprocess, "run", real_run)
+    src = tmp_path / "repo" / "reviews"
+    src.mkdir(parents=True)
+    (src / "round1.md").write_text("Tracked.\n", encoding="utf-8")
+    (src / "paper.pdf").write_bytes(b"%PDF")
+    _git(src.parent, "init", "-q")
+    _git(src.parent, "add", "-f", "reviews/round1.md", "reviews/paper.pdf")
+    _git(src.parent, "commit", "-q", "-m", "x")
+    (src / "paste.txt").write_text("raw output\n", encoding="utf-8")
+    (src / "build-source.zip").write_bytes(b"PK")
+    warned: list[str] = []
+    dst = tmp_path / "out"
+    release.copy_notes_tree(src, dst, warn=warned.append)
+    assert sorted(p.name for p in dst.iterdir()) == ["round1.md"]   # no paste, no zip, no PDF
+    assert (dst / "round1.md").read_text(encoding="utf-8") == "Tracked.\n"
+    assert len(warned) == 2
+    assert any("paste.txt" in w for w in warned) and any("build-source.zip" in w for w in warned)
+
+
+def test_copy_notes_tree_outside_a_git_checkout_copies_every_file(tmp_path: Path, monkeypatch,
+                                                                  real_run) -> None:
+    monkeypatch.setattr(subprocess, "run", real_run)
+    src = tmp_path / "plain"
+    src.mkdir()
+    (src / "a.md").write_text("A.\n", encoding="utf-8")
+    (src / "b.pdf").write_bytes(b"%PDF")
+    warned: list[str] = []
+    release.copy_notes_tree(src, tmp_path / "out", warn=warned.append)
+    assert [p.name for p in (tmp_path / "out").iterdir()] == ["a.md"] and not warned
+
+
 def test_extra_notes_are_exported_from_the_cli_flag(article_repo: Path, unblocked,
                                                      tmp_path) -> None:
     triage = article_repo / "records" / "line" / "TRIAGE.md"
