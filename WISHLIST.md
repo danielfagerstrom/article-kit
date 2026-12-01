@@ -470,6 +470,26 @@ now written), `records/pyramids/RELEASE-prep-computation-v0.1.md`, item 4.
 
 ---
 
+## `release export --build`: one rerun is not always enough
+
+**Wanted by** the pyramids theory paper (Paper VI), release `pyramids-v0.2`, 2026-11-30; kept when
+Q-0904 delivered the single rerun (the author, 2026-12-01).
+
+`release export --build` now reruns `lake build` once when every error is "failed to read file"
+(Q-0904). On `pyramids-v0.2` (3,790 jobs on the laptop, no other Lean process running, about 3 GB
+of 16 GB free) three consecutive runs failed that way, on 5, 4 and 5 modules, each time on
+different intact files (`.olean.private` and plain `.olean`, in mathlib and once in plausible), each
+run getting further (job 3,714 to 3,756); the fourth passed. So one rerun can fail too.
+
+- **Open question.** A bounded retry loop (three or more), or fewer parallel jobs: the build's
+  parallelism is the likelier cause than the store, but `lake --help` (Lean 4.31) lists no jobs
+  flag to test it with.
+
+Records: the pyramids repository, `records/pyramids/RELEASE-prep-computation-v0.1.md`, item 5, and
+`records/pyramids/RELEASE-prep-pyramids-v0.2.md`, item 5.
+
+---
+
 *No other open requests.*
 
 ---
