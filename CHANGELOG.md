@@ -7,6 +7,12 @@ accumulates under Unreleased. A tag is what the article repositories pin: the re
 
 ## Unreleased
 
+- **The seeded `article.yml` builds the web blueprint only from `skeleton`** (2026-12-01). Its
+  `parts` job outputs `build_web` from the phase and the `docs` job passes it on, so a new
+  repository listing `blueprint` no longer fails `docs.yml` ("the dependency graph has no nodes")
+  at `draft` or `blueprint` until `build_web: false` is set by hand. `docs.yml` is unchanged;
+  existing repositories get the line from `linkage init --sync` or the next pin move.
+
 - **`.mcp.json` comes from the scaffold** (2026-11-30). `linkage init` seeds it (`lean-lsp-mcp`
   on `Formalization/`), and `--sync` writes it once `Formalization/` exists, as it does the Lean
   session rules. Claude Code treats `.mcp.json` as a sensitive file, so an unattended session

@@ -5,7 +5,9 @@ name: Article CI
 # job reads it, the docs build and deploy whatever parts exist (the deploy only to the
 # declared `site`, never for an anonymous repository), the manifest job writes the
 # declaration into the hub and projects the blueprint once there is one, and the Lean job runs
-# once the phase has reached `skeleton` and Formalization/ exists. Move the three `@` pins
+# once the phase has reached `skeleton` and Formalization/ exists. The docs job builds the web
+# blueprint from that same phase, when the blueprint has nodes; edit its `build_web:` line to
+# decide otherwise. Move the three `@` pins
 # and `linkage_ref` together when article-kit releases (`linkage pins` checks them).
 #
 # The paths filter guards private-repository Actions minutes; widen it if the article grows a
@@ -34,6 +36,7 @@ jobs:
     outputs:
       site: ${{ steps.read.outputs.site }}
       lean: ${{ steps.read.outputs.lean }}
+      build_web: ${{ steps.read.outputs.build_web }}
     steps:
       - uses: actions/checkout@v4
       - name: Read the declaration
@@ -52,9 +55,13 @@ jobs:
           lean_dir = Path(raw.get("paths", {}).get("lean", "Formalization"))
           lean = ("lean" in art.get("parts", []) and lean_dir.is_dir()
                   and phases.index(phase) >= phases.index("skeleton"))
+          # The web blueprint draws the dependency graph, which has no nodes until the blueprint
+          # is written (PROCESS.md § 3): built from `skeleton`, not at `draft` or `blueprint`.
+          build_web = phases.index(phase) >= phases.index("skeleton")
           site = "" if art.get("anonymous") else (art.get("site") or "")
           print(f"site={site}")
           print(f"lean={str(lean).lower()}")
+          print(f"build_web={str(build_web).lower()}")
           PY
 
   docs:
@@ -63,6 +70,7 @@ jobs:
     with:
       slug: ${{ needs.parts.outputs.site }}
       dry_run: ${{ github.event_name == 'pull_request' }}
+      build_web: ${{ needs.parts.outputs.build_web == 'true' }}
     secrets:
       R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
