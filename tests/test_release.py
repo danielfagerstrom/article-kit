@@ -1574,8 +1574,11 @@ def test_build_reruns_once_after_only_read_errors_then_passes(tmp_path, monkeypa
     rc, builds = _build_with(tmp_path, monkeypatch,
                              [(1, READ_ERR * 2 + SUMMARY), (0, "")])
     assert len(builds) == 2
-    assert "rerunning it once" in capsys.readouterr().out
-    assert rc == 1  # past the build: the stubbed guard failed
+    out = capsys.readouterr().out
+    assert "rerunning it once" in out
+    assert "lake build FAILED" not in out
+    assert "guard …" in out and "guard FAILED" in out  # the guard step was reached
+    assert rc == 1  # the stubbed guard failed
 
 
 def test_build_reports_failure_after_two_read_error_failures(tmp_path, monkeypatch, capsys):

@@ -1835,7 +1835,8 @@ def run_lake_build(form: Path) -> tuple[int, str]:
 
 def only_read_errors(text: str) -> bool:
     """True when `lake build` logged at least one error and every one is "failed to read file"
-    (Lake's closing "error: build failed" line is not an error of its own)."""
+    (Lake's closing "error: build failed" line is not an error of its own). Only the message is
+    checked: the path in it (the shared store) is not."""
     errs = [ln for ln in text.splitlines()
             if re.search(r"\berror\b", ln) and "build failed" not in ln]
     return bool(errs) and all("failed to read file" in ln for ln in errs)
