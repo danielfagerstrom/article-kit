@@ -67,7 +67,8 @@ In order; a release is not done until the last item.
 
 1. **Before anything is frozen.** The external rounds answered ([`PROCESS.md`](PROCESS.md) § 9);
    the scope audit and the citation audit done (§ 8); the AI statement's review paragraph,
-   citation clause and figures updated; the gates clean: `linkage check`, `linkage axioms --check`,
+   citation clause and figures updated (the figures by the rule of § 8 pass 5: the method of record
+   rerun at the previous cut first, again at the freeze); the gates clean: `linkage check`, `linkage axioms --check`,
    the axiom guard with its exit code, the control-character check, the register counts. Every
    open item either closed or marked open in the text. Every interface admitted since the fidelity
    review has had its card. In a repository whose Lean serves more than one paper, also run

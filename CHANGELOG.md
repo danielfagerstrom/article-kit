@@ -7,6 +7,19 @@ accumulates under Unreleased. A tag is what the article repositories pin: the re
 
 ## Unreleased
 
+- **The AI figures' method is written down and rerun first** (2026-12-01). `PROCESS.md` § 8
+  pass 5 states the rule for a derivation of the AI statement's figures: the module's process
+  account names the cut, the core and the ceiling (by rule, exceptions by session id), the typed
+  turns taken out by how they open (notices, briefs, pasted blocks) and what active time is, with
+  the script saved beside it; the next derivation reruns that method at the previous cut and
+  checks it reproduces the record before computing the new cut. § 10, `RELEASE.md` item 1 and
+  `WRITING.md` § 6 point to it. It also says where the affine and pyramids records differ. From
+  the pyramids computation paper's release, whose provisional 14.5 to 90.4 to 1 came from a
+  method rebuilt from a loose description (12.9 to 75.6 once it reproduced the earlier cut). The
+  archivist's agent definition is the hub's and is left for the author. `WRITING.md` § 6 rule 2
+  no longer says the figures have only ever moved upward (the pyramids range fell from 20–81 to
+  13–76): they are lower bounds that move as material is recovered and as the work changes (the
+  author's choice, review finding 3).
 - **The seeded `article.yml` builds the web blueprint only from `skeleton`** (2026-12-01). Its
   `parts` job outputs `build_web` from the phase and the `docs` job passes it on, so a new
   repository listing `blueprint` no longer fails `docs.yml` ("the dependency graph has no nodes")
