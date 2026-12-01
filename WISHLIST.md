@@ -445,31 +445,6 @@ export".
 
 ---
 
-## process: the AI figures' method written down, so that a rerun is the same method
-
-**Wanted by** the pyramids computation paper (Paper VI), release `computation-v0.1`, 2026-11-29.
-
-The statement on the use of AI prints figures that are re-derived at every release. No script was
-saved at the first derivation, and `PROCESS.md` "By the numbers" described the method only loosely.
-At the release preparation the archivist rebuilt the method from that description and got 14.5 to
-90.4 to 1. Rerun at the earlier cut, its typed words came to 1,866 against the record's 2,501, and
-its ceiling counted a hub session of another paper in place of the coordinating session. At the
-freeze a second rebuild reproduced the earlier cut to the word, and the figures became 12.9 to
-75.6. A provisional figure drifted by 15 on the high end before anything was printed.
-
-- **The rule.** A derivation of the figures states its method in the process account precisely
-  enough to rerun: which sessions are in the core and the ceiling (by rule, with the exceptions
-  named), which typed turns are excluded (the notices, the briefs, the pasted blocks, by how they
-  open), and what active time is. The next derivation first reruns the method at the previous cut
-  and checks it reproduces the record, before computing the new cut.
-- **Where it belongs.** `PROCESS.md` (article-kit) at pass 5 and at the release's freeze, and the
-  archivist's agent definition.
-
-Records: the pyramids repository, `records/pyramids/PROCESS.md` "By the numbers" (the method as
-now written), `records/pyramids/RELEASE-prep-computation-v0.1.md`, item 4.
-
----
-
 ## `release export --build`: a transient read failure in the shared store
 
 **Wanted by** the pyramids computation paper (Paper VI), release `computation-v0.1`, 2026-11-29.

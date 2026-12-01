@@ -226,7 +226,48 @@ that revises prose:
    its statement and compare. Every such pass so far has found a dropped hypothesis.
 4. **Length**, only where there is a page limit: the `/article-kit:tighten` skill.
 5. **The AI statement**, from the session archive through the `archivist` (sonnet), on the rules of
-   `WRITING.md` § 6; numbers re-derived, never restated.
+   `WRITING.md` § 6; numbers re-derived, never restated. The rule for every derivation, at this pass
+   and again at the release's freeze (§ 10):
+   - *The method is written down so that it reruns.* The module's process account
+     (`records/<module>/PROCESS.md`, "By the numbers") states it, and the script that computed the
+     figures is saved beside it (`records/<module>/ai-figures.py`). It names:
+     the **cut**, the archive's sync and its last turn in UTC; the **core**, by rule (the sessions
+     whose repository tag starts with the repository's name, its worktree sessions, the hub
+     sessions named for the paper), with each exception named by session id and why (a CI session
+     left out, a duplicate counted once, a run whose tag lacks the prefix counted in, with the
+     figures without it); the **ceiling**, the core plus the hub's coordinating session and its
+     shift sessions, counted whole, each by id and title; the **typed words**, the archive's
+     `typed_words` (which already leaves out tool results) less the typed turns that are not the
+     author's, by how they open: a notice opens with `<side-sessions-event>` or
+     `<ci-monitor-event>`, a brief an agent wrote for a session it started with "Background (from
+     the session", and the pasted text is each `<pasted_content>` block with its tags, counted
+     both kept and out; a turn taken out by reading it (a report or terminal output pasted without
+     the tags) is listed by session, timestamp and words. **Active time** is the archive's
+     `active_s`: each gap between turns capped at fifteen minutes, subagents' time included, so not
+     the author's hours. The agents' words are `assistant_words`, subagents included. The range
+     quoted runs from the ceiling with the pasted text kept to the core with it out.
+   - *Rerun first.* The next derivation first reruns the method of record at the previous cut and
+     compares it with the record, figure by figure: the sessions, the active hours, both typed
+     counts, the agents' words and the excluded words. Only when it reproduces the record does it
+     compute the new cut; a figure that does not is explained or the method fixed, and a remaining
+     difference is named in the account. Figures from a method that has not reproduced the record
+     are not printed, and a provisional figure withdrawn is named as withdrawn. The pyramids
+     computation paper's provisional 14.5 to 90.4 to 1 (2026-11-28) came from a method rebuilt from
+     a loose description: rerun at the earlier cut, its typed words were 1,866 against the record's
+     2,501, and its ceiling held another paper's hub session in place of the coordinating session.
+     The rebuild that reproduced the cut gave 12.9 to 75.6.
+   - *Where the two records differ.* The rule follows the pyramids method
+     (`spatial-hemigroup-pyramids`, `records/pyramids/PROCESS.md` "By the numbers" and
+     `ai-figures.py`, 2026-11-30), which extends the affine one (`spatial-hemigroup-affine`,
+     `records/affine/ai-figures-2026-11-04/`, `rec3.py`). The affine script takes typed turns out
+     from a hand-made table (`EXCL`: the external reports and terminal output, found by reading
+     every typed turn of 100 words or more in the added sessions), has no rule for notices or
+     briefs, and removes the pasted blocks only as a sensitivity row; its quoted low end keeps the
+     terminal text. It also cuts by timestamp (every turn at or before `CUT`), where the pyramids
+     script takes the sync whole, and its core adds the sessions whose title or branch names the
+     module, where the pyramids core uses the worktree path. Both ceilings count the same four hub
+     shift sessions. The affine module's next derivation reruns `rec3.py` at its cut, then moves
+     to this rule and says which figures moved.
 6. **The author's section-by-section review.** The session applies the comments; a comment that
    states a general rule goes to the wishlist the same day.
 7. **Citation audit**: every page-anchored citation in the prose read against the held copy, late,
@@ -263,7 +304,8 @@ batches of work. A change to the paper after a build is frozen means a new freez
 reserved first, the first page checked by the scripts, the verification export where the repository
 stays private). The rules and the checklist are the skill `/article-kit:release`, invoked before
 the first release step and again after a compaction; the commands are read from `RELEASE.md` at
-their step.
+their step. At the freeze the AI figures are re-derived to the archive's last sync, on the rule of
+§ 8 pass 5: the method of record rerun at the previous cut first.
 
 ### 11. After the release
 

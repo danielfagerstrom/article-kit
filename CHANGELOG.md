@@ -7,6 +7,17 @@ accumulates under Unreleased. A tag is what the article repositories pin: the re
 
 ## Unreleased
 
+- **The AI figures' method is written down and rerun first** (2026-12-01). `PROCESS.md` § 8
+  pass 5 states the rule for a derivation of the AI statement's figures: the module's process
+  account names the cut, the core and the ceiling (by rule, exceptions by session id), the typed
+  turns taken out by how they open (notices, briefs, pasted blocks) and what active time is, with
+  the script saved beside it; the next derivation reruns that method at the previous cut and
+  checks it reproduces the record before computing the new cut. § 10, `RELEASE.md` item 1 and
+  `WRITING.md` § 6 point to it. It also says where the affine and pyramids records differ. From
+  the pyramids computation paper's release, whose provisional 14.5 to 90.4 to 1 came from a
+  method rebuilt from a loose description (12.9 to 75.6 once it reproduced the earlier cut). The
+  archivist's agent definition is the hub's and is left for the author.
+
 - **`.mcp.json` comes from the scaffold** (2026-11-30). `linkage init` seeds it (`lean-lsp-mcp`
   on `Formalization/`), and `--sync` writes it once `Formalization/` exists, as it does the Lean
   session rules. Claude Code treats `.mcp.json` as a sensitive file, so an unattended session
