@@ -150,6 +150,38 @@ def test_sync_seeds_mcp_json_once_the_lean_project_exists(fresh):
     assert args == ["lean-lsp-mcp", "--lean-project-path", "Formalization"]
 
 
+def test_a_scaffolded_tree_is_clean_after_a_build(fresh, real_run):
+    """Every file `scripts/build-blueprint.sh` writes is ignored (Q-0951: Paper II committed nine)."""
+    def _git(root, *argv):
+        return real_run(["git", "-C", str(root), *argv], capture_output=True, text=True)
+
+    _git(fresh, "init", "-q")
+    exts = ("aux", "fdb_latexmk", "fls", "log", "out", "toc", "pdf", "synctex.gz")
+    written = [".manifest-preview.json", "blueprint/web/index.html"]
+    written += [f"blueprint/src/print.{e}" for e in exts]
+    for rel in written:
+        (fresh / rel).parent.mkdir(parents=True, exist_ok=True)
+        (fresh / rel).write_text("x", encoding="utf-8")
+    assert sorted(_git(fresh, "check-ignore", *written).stdout.split()) == sorted(written)
+    tracked_or_new = _git(fresh, "status", "--porcelain", "-uall").stdout
+    assert not any(w in tracked_or_new for w in written), tracked_or_new
+
+
+def test_sync_adds_missing_ignore_lines_and_keeps_the_articles_own(fresh):
+    (fresh / "blueprint" / "src" / "content.tex").write_text("", encoding="utf-8")   # a blueprint exists
+    gi = fresh / ".gitignore"
+    gi.write_text("my-own/\n.manifest-preview.json", encoding="utf-8")   # no final newline
+    rc, out, err = run_cli("--root", str(fresh), "init", "--sync")
+    assert rc == 0, out + err
+    lines = gi.read_text(encoding="utf-8").splitlines()
+    assert "my-own/" in lines
+    assert lines.count(".manifest-preview.json") == 1
+    assert "blueprint/src/print.pdf" in lines and "blueprint/web/" in lines
+    before = gi.read_text(encoding="utf-8")
+    rc, out, err = run_cli("--root", str(fresh), "init", "--sync")
+    assert gi.read_text(encoding="utf-8") == before   # idempotent
+
+
 def _paper_only(tmp_path):
     root = tmp_path / "paper-only"
     (root / "paper").mkdir(parents=True)

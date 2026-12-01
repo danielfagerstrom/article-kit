@@ -1,0 +1,12 @@
+# What scripts/build-blueprint.sh writes. Seeded by `linkage init`; `linkage init --sync` adds
+# any line below that is missing and leaves the rest of this file alone.
+.manifest-preview.json
+blueprint/src/print.aux
+blueprint/src/print.fdb_latexmk
+blueprint/src/print.fls
+blueprint/src/print.log
+blueprint/src/print.out
+blueprint/src/print.toc
+blueprint/src/print.pdf
+blueprint/src/print.synctex.gz
+blueprint/web/
