@@ -248,10 +248,10 @@ that revises prose:
      quoted runs from the ceiling with the pasted text kept to the core with it out.
    - *Rerun first.* The next derivation first reruns the method of record at the previous cut and
      compares it with the record, figure by figure: the sessions, the active hours, both typed
-     counts, the agents' words and the excluded words. Only when it reproduces the record does it
-     compute the new cut; a figure that does not is explained or the method fixed, and a remaining
-     difference is named in the account. Figures from a method that has not reproduced the record
-     are not printed, and a provisional figure withdrawn is named as withdrawn. The pyramids
+     counts, the agents' words and the excluded words. A figure that does not reproduce is explained
+     or the method fixed. Only when every figure reproduces the record, or each remaining
+     difference is explained and named in the account, does it compute the new cut. Figures from a
+     method that has not reproduced the record are not printed, and a provisional figure withdrawn is named as withdrawn. The pyramids
      computation paper's provisional 14.5 to 90.4 to 1 (2026-11-28) came from a method rebuilt from
      a loose description: rerun at the earlier cut, its typed words were 1,866 against the record's
      2,501, and its ceiling held another paper's hub session in place of the coordinating session.
@@ -263,8 +263,9 @@ that revises prose:
      from a hand-made table (`EXCL`: the external reports and terminal output, found by reading
      every typed turn of 100 words or more in the added sessions), has no rule for notices or
      briefs, and removes the pasted blocks only as a sensitivity row; its quoted low end keeps the
-     terminal text. It also cuts by timestamp (every turn at or before `CUT`), where the pyramids
-     script takes the sync whole, and its core adds the sessions whose title or branch names the
+     terminal text. That row counts only the words inside each `<pasted_content>` block, where the
+     pyramids script counts each block with its tags. Both take the sync whole: the affine script
+     records its cut as `CUT`, the archive's last turn, and asserts no turn is later. Its core adds the sessions whose title or branch names the
      module, where the pyramids core uses the worktree path. Both ceilings count the same four hub
      shift sessions. The affine module's next derivation reruns `rec3.py` at its cut, then moves
      to this rule and says which figures moved.
