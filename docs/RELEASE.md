@@ -128,6 +128,10 @@ In order; a release is not done until the last item.
    the repository's handoff saying "the VM only" does not decide it. A large closure is long: the
    pyramids export built from scratch on the laptop in 41 minutes (3,771 jobs). Plan for it, and
    link the store first (`--build` does).
+   A build that fails only on "failed to read file" (intact files in the shared store, a transient
+   read failure; Paper VI's first build) is rerun once by `--build`, which prints that it did; one
+   rerun is the first thing to try by hand as well. Any other error, or a second failure, is a
+   failure.
 6. **Deposit** (author): `reserve` a draft (checklist item 3), `upload` the PDF and a zip of the
    tagged tree — which also makes the PDF the draft's default preview — then read the draft
    deposit as a stranger would (title, abstract, creator with ORCID, licence, version, date,

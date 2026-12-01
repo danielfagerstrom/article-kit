@@ -470,28 +470,20 @@ now written), `records/pyramids/RELEASE-prep-computation-v0.1.md`, item 4.
 
 ---
 
-## `release export --build`: a transient read failure in the shared store
+## `release export --build`: one rerun is not always enough
 
-**Wanted by** the pyramids computation paper (Paper VI), release `computation-v0.1`, 2026-11-29.
+**Wanted by** the pyramids theory paper (Paper VI), release `pyramids-v0.2`, 2026-11-30; kept when
+Q-0904 delivered the single rerun (the author, 2026-12-01).
 
-The first `--build` of the export (3,717 jobs, from scratch, on the laptop) failed on eight modules
-at the same moment, each on "failed to read file" for a mathlib `.olean.private` in the shared
-store. The files were intact, unchanged for two months. The same command rerun passed, and Lake
-rebuilt only what was left. The theory export's build of 3,771 jobs on the same machine had not
-failed this way.
+`release export --build` now reruns `lake build` once when every error is "failed to read file"
+(Q-0904). On `pyramids-v0.2` (3,790 jobs on the laptop, no other Lean process running, about 3 GB
+of 16 GB free) three consecutive runs failed that way, on 5, 4 and 5 modules, each time on
+different intact files (`.olean.private` and plain `.olean`, in mathlib and once in plausible), each
+run getting further (job 3,714 to 3,756); the fourth passed. So one rerun can fail too.
 
-- **Suggested shape.** On a `lake build` failure whose every error is "failed to read file" under
-  the store, rerun `lake build` once before reporting a failure; or document that one rerun is the
-  first thing to try (`RELEASE.md`, "Where the Lean build runs").
-
-**It recurred, and one rerun was not enough** (the theory paper's `pyramids-v0.2`, 2026-11-30,
-3,790 jobs on the laptop, no other Lean process running, about 3 GB of 16 GB free). Three
-consecutive runs failed the same way, two through `--build` and one plain `lake build`, on 5, 4 and
-5 modules, each time on different intact files: `.olean.private` and plain `.olean`, in mathlib and
-once in plausible. Each run got further, from job 3,714 to 3,756. The fourth, a plain `lake build`,
-passed, and the `--build` rerun after it only checked the guard. So the shape above wants a bounded
-retry loop (three or more), and the build's parallelism is the likelier cause than the store.
-Running fewer jobs at once would test that, but `lake --help` (Lean 4.31) lists no jobs flag.
+- **Open question.** A bounded retry loop (three or more), or fewer parallel jobs: the build's
+  parallelism is the likelier cause than the store, but `lake --help` (Lean 4.31) lists no jobs
+  flag to test it with.
 
 Records: the pyramids repository, `records/pyramids/RELEASE-prep-computation-v0.1.md`, item 5, and
 `records/pyramids/RELEASE-prep-pyramids-v0.2.md`, item 5.

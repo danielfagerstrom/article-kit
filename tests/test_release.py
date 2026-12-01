@@ -1543,6 +1543,60 @@ def test_build_in_place_refuses_a_misplaced_export_from_a_worktree(tmp_path: Pat
     assert f"is not beside {main.resolve()}" in capsys.readouterr().out
 
 
+READ_ERR = ("error: .lake/packages/mathlib/Mathlib/A.olean.private: failed to read file "
+            "'/store/A.olean.private'\n")
+OTHER_ERR = "error: Foo.lean:3:1: unknown identifier 'x'\n"
+SUMMARY = "error: build failed\n"
+
+
+def _build_with(tmp_path: Path, monkeypatch, results: list[tuple[int, str]]):
+    main, wt = _fake_worktree(tmp_path)
+    out = main.parent / "repo-export"
+    out.mkdir()
+    builds: list[Path] = []
+    queue = list(results)
+
+    def fake_build(form):
+        builds.append(form)
+        return queue.pop(0)
+
+    monkeypatch.setattr(release, "lake_store_command", lambda: ["py", "lake-store.py"])
+    monkeypatch.setattr(release, "run_lake_build", fake_build)
+    # the store link succeeds; the guard, if reached, fails, which ends the run
+    monkeypatch.setattr(release.subprocess, "run", lambda cmd, **kw: types.SimpleNamespace(
+        returncode=0 if "link" in cmd else 1, stdout="", stderr=""))
+    ex = types.SimpleNamespace(cfg=types.SimpleNamespace(root=wt),
+                               form=Path("form"))
+    return release.build_in_place(ex, out, out / "paper.tex"), builds
+
+
+def test_build_reruns_once_after_only_read_errors_then_passes(tmp_path, monkeypatch, capsys):
+    rc, builds = _build_with(tmp_path, monkeypatch,
+                             [(1, READ_ERR * 2 + SUMMARY), (0, "")])
+    assert len(builds) == 2
+    out = capsys.readouterr().out
+    assert "rerunning it once" in out
+    assert "lake build FAILED" not in out
+    assert "guard …" in out and "guard FAILED" in out  # the guard step was reached
+    assert rc == 1  # the stubbed guard failed
+
+
+def test_build_reports_failure_after_two_read_error_failures(tmp_path, monkeypatch, capsys):
+    rc, builds = _build_with(tmp_path, monkeypatch,
+                             [(1, READ_ERR + SUMMARY), (1, READ_ERR + SUMMARY), (0, "")])
+    assert len(builds) == 2  # never a third
+    assert rc == 1
+    assert "lake build FAILED" in capsys.readouterr().out
+
+
+def test_build_does_not_rerun_on_mixed_or_other_errors(tmp_path, monkeypatch, capsys):
+    for i, text in enumerate((READ_ERR + OTHER_ERR + SUMMARY, OTHER_ERR, "")):
+        rc, builds = _build_with(tmp_path / str(i), monkeypatch, [(1, text), (0, "")])
+        assert len(builds) == 1 and rc == 1
+    out = capsys.readouterr().out
+    assert "rerunning" not in out and "lake build FAILED" in out
+
+
 # ---- an appendix chapter ------------------------------------------------------------------------
 
 def test_content_tex_opens_the_appendix_once_and_counts_its_letters() -> None:
