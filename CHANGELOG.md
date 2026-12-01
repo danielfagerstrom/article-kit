@@ -17,6 +17,11 @@ accumulates under Unreleased. A tag is what the article repositories pin: the re
   the pyramids computation paper's release, whose provisional 14.5 to 90.4 to 1 came from a
   method rebuilt from a loose description (12.9 to 75.6 once it reproduced the earlier cut). The
   archivist's agent definition is the hub's and is left for the author.
+- **The seeded `article.yml` builds the web blueprint only from `skeleton`** (2026-12-01). Its
+  `parts` job outputs `build_web` from the phase and the `docs` job passes it on, so a new
+  repository listing `blueprint` no longer fails `docs.yml` ("the dependency graph has no nodes")
+  at `draft` or `blueprint` until `build_web: false` is set by hand. `docs.yml` is unchanged;
+  existing repositories get the line from `linkage init --sync` or the next pin move.
 
 - **`.mcp.json` comes from the scaffold** (2026-11-30). `linkage init` seeds it (`lean-lsp-mcp`
   on `Formalization/`), and `--sync` writes it once `Formalization/` exists, as it does the Lean
