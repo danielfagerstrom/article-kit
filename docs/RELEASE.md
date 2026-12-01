@@ -213,7 +213,11 @@ not among the declarations found in no module.
 **The module's parameters are read from `linkage.toml`, not typed on the command line.** One
 `[[modules]]` table per releasable module names its `chapters`, `paper` directory, `tag`, Lean
 `roots`, `headline` declaration, `records` directory (the process account, the response plans and
-the reviews the export carries recursively as `notes/`, with local paths redacted file by file),
+the reviews the export carries recursively as `notes/`, with local paths redacted file by file; in
+a git checkout only the files git tracks are exported, and each untracked file present is named in
+the run's output and left out, so a paste or a review build's source archive left in a worktree
+never reaches the public copy; a directory that is not a git checkout is copied whole, as git has
+no tracked set to consult),
 `extra_notes` (files or directories that are not a round's response plan — a triage note, a
 response to a separate presentation review — exported under `notes/` the same way), `stem`,
 `title`, `repo_url` and `related` identifiers; `[release]` names the creators, the licence and the
