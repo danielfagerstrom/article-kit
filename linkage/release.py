@@ -1821,6 +1821,26 @@ def lake_store_command() -> list[str] | None:
     return None
 
 
+def run_lake_build(form: Path) -> tuple[int, str]:
+    """Run `lake build` in `form`, echoing its output as it comes; return the code and the text."""
+    p = subprocess.Popen(["lake", "build"], cwd=form, stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+    lines: list[str] = []
+    assert p.stdout is not None
+    for ln in p.stdout:
+        print(ln, end="", flush=True)
+        lines.append(ln)
+    return p.wait(), "".join(lines)
+
+
+def only_read_errors(text: str) -> bool:
+    """True when `lake build` logged at least one error and every one is "failed to read file"
+    (Lake's closing "error: build failed" line is not an error of its own)."""
+    errs = [ln for ln in text.splitlines()
+            if re.search(r"\berror\b", ln) and "build failed" not in ln]
+    return bool(errs) and all("failed to read file" in ln for ln in errs)
+
+
 def build_in_place(ex: Exporter, out: Path, paper: Path) -> int:
     """`--build`: link the shared package store, `lake build`, run the guard, and check the
     paper's printed `#print axioms` block against the guard's output."""
@@ -1851,10 +1871,16 @@ def build_in_place(ex: Exporter, out: Path, paper: Path) -> int:
             return 2
     form = out / ex.form.name
     print("lake build …", flush=True)
-    r = subprocess.run(["lake", "build"], cwd=form)
-    if r.returncode != 0:
+    rc, text = run_lake_build(form)
+    if rc != 0 and only_read_errors(text):
+        # Every error is a file that could not be read: intact files, a transient failure of the
+        # shared store (Paper VI's first build; the same command rerun passed). One rerun, never
+        # more; Lake rebuilds only what is left.
+        print("lake build failed only on 'failed to read file'; rerunning it once …", flush=True)
+        rc, text = run_lake_build(form)
+    if rc != 0:
         print("lake build FAILED")
-        return r.returncode
+        return rc
     print("guard …", flush=True)
 
     def run_guard():
