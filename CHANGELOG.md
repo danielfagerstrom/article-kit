@@ -7,6 +7,14 @@ accumulates under Unreleased. A tag is what the article repositories pin: the re
 
 ## Unreleased
 
+- **The scaffold ignores what the blueprint build writes** (2026-12-01). `linkage init` seeds a
+  `.gitignore` listing exactly what `scripts/build-blueprint.sh` writes: `.manifest-preview.json`,
+  `blueprint/src/print.` with `aux`, `fdb_latexmk`, `fls`, `log`, `out`, `toc`, `pdf` and
+  `synctex.gz`, and `blueprint/web/`. Where a `.gitignore` exists, `init` and `--sync` append the
+  lines it lacks and leave its own lines alone; a repository without a blueprint is skipped. Paper
+  II's dispatcher had committed nine of these files (about 1.6 MB). Existing repositories get it
+  from `linkage init --sync`; the build script is unchanged.
+
 - **The AI figures' method is written down and rerun first** (2026-12-01). `PROCESS.md` § 8
   pass 5 states the rule for a derivation of the AI statement's figures: the module's process
   account names the cut, the core and the ceiling (by rule, exceptions by session id), the typed

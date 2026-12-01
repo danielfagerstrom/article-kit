@@ -92,6 +92,29 @@ TEMPLATES = {
 }
 
 
+# The scaffold's `.gitignore`: what `scripts/build-blueprint.sh` writes. Merged into the article's
+# own `.gitignore` by `init` and `--sync`, never replacing it.
+GITIGNORE = ("repo/gitignore", ".gitignore")
+
+
+def merge_gitignore(src_text: str, dest: Path) -> list[str]:
+    """Append to `dest` each pattern line of `src_text` it lacks; return the lines added.
+    Comments and the article's own lines stay as they are."""
+    have = _read(dest) if dest.exists() else ""
+    present = {ln.strip() for ln in have.splitlines()}
+    missing = [ln for ln in src_text.splitlines()
+               if ln.strip() and not ln.startswith("#") and ln.strip() not in present]
+    if not missing:
+        return []
+    if not have:
+        dest.write_bytes(src_text.encode("utf-8"))
+        return missing
+    sep = "" if have.endswith("\n") else "\n"
+    note = "\n# added by `linkage init` (scripts/build-blueprint.sh output)\n"
+    dest.write_bytes((have + sep + note + "\n".join(missing) + "\n").encode("utf-8"))
+    return missing
+
+
 def scaffold_dir() -> Path:
     """The packaged scaffold tree — `scaffold/` in a checkout, `scaffold_data/` in a wheel."""
     here = Path(__file__).resolve().parent
@@ -142,7 +165,7 @@ def _absent_artifacts(root: Path) -> set[str]:
     # mid-adoption, before the files are written.
     gone = set()
     if not cfg.has("blueprint") or not cfg.blueprint.exists():
-        gone |= {"blueprint", "scripts/build-blueprint.sh",
+        gone |= {"blueprint", "scripts/build-blueprint.sh", GITIGNORE[0],
                  "claude/rules/blueprint.md", "claude/rules/ledger.md"}
     if not cfg.has("lean") or not cfg.lean.exists():
         gone |= {"claude/rules/lean.md", "repo/mcp.json"}
@@ -190,6 +213,13 @@ def init(root: Path, slug: str, subs: dict[str, str] | None = None,
             continue
         dest.write_text(_read(src / rel), encoding="utf-8")
         wrote.append(dest_rel)
+
+    if not _skipped(GITIGNORE[0], absent):
+        dest = root / GITIGNORE[1]
+        if merge_gitignore(_read(src / GITIGNORE[0]), dest):
+            wrote.append(GITIGNORE[1])
+        else:
+            kept.append(GITIGNORE[1])
 
     if not sync:
         for rel, dest_rel in LICENSES.items():
