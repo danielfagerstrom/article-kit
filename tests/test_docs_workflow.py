@@ -379,6 +379,24 @@ def test_the_seeded_caller_pins_one_release_and_follows_the_declaration(tmp_path
     assert pins.check(root) == []   # every call at a release, as `linkage pins` requires
 
 
+@pytest.mark.parametrize("phase, expected", [
+    ("draft", "false"), ("blueprint", "false"), ("skeleton", "true"), ("released", "true")])
+def test_the_seeded_caller_builds_the_web_blueprint_once_it_has_nodes(tmp_path, real_run, phase, expected):
+    from linkage import scaffold
+    root = tmp_path / "r"
+    root.mkdir()
+    scaffold.init(root, slug="fresh")
+    text = (root / ".github" / "workflows" / "article.yml").read_text(encoding="utf-8")
+    docs_job = text.split("\n  docs:\n")[1].split("\n\n")[0]   # no YAML parser here
+    assert "      build_web: ${{ needs.parts.outputs.build_web == 'true' }}" in docs_job
+    (root / "linkage.toml").write_text(
+        f'[article]\nparts = ["draft", "blueprint"]\nphase = "{phase}"\n', encoding="utf-8")
+    script = textwrap.dedent(text.split("<<'PY' | tee -a \"$GITHUB_OUTPUT\"\n", 1)[1].split("\n          PY", 1)[0])
+    out = real_run(["python3", "-c", script], cwd=root, capture_output=True,
+                   text=True, check=True).stdout
+    assert f"build_web={expected}" in out.splitlines()
+
+
 DECLARED = '[article]\nparts = ["draft"]\nphase = "draft"\n'
 
 
