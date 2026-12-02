@@ -1570,22 +1570,34 @@ def _build_with(tmp_path: Path, monkeypatch, results: list[tuple[int, str]]):
     return release.build_in_place(ex, out, out / "paper.tex"), builds
 
 
-def test_build_reruns_once_after_only_read_errors_then_passes(tmp_path, monkeypatch, capsys):
+def test_build_reruns_after_only_read_errors_then_passes_on_the_third_try(
+        tmp_path, monkeypatch, capsys):
     rc, builds = _build_with(tmp_path, monkeypatch,
-                             [(1, READ_ERR * 2 + SUMMARY), (0, "")])
-    assert len(builds) == 2
+                             [(1, READ_ERR * 2 + SUMMARY), (1, READ_ERR * 4 + SUMMARY), (0, "")])
+    assert len(builds) == 3
     out = capsys.readouterr().out
-    assert "rerunning it once" in out
+    assert f"rerun 1 of at most {release.BUILD_READ_RERUNS}" in out
+    assert "(2 error line(s))" in out and "(4 error line(s))" in out
+    assert "rerun 3" not in out
     assert "lake build FAILED" not in out
     assert "guard …" in out and "guard FAILED" in out  # the guard step was reached
     assert rc == 1  # the stubbed guard failed
 
 
-def test_build_reports_failure_after_two_read_error_failures(tmp_path, monkeypatch, capsys):
+def test_build_reports_failure_after_the_bound_of_read_error_reruns(tmp_path, monkeypatch, capsys):
+    n = release.BUILD_READ_RERUNS
     rc, builds = _build_with(tmp_path, monkeypatch,
-                             [(1, READ_ERR + SUMMARY), (1, READ_ERR + SUMMARY), (0, "")])
-    assert len(builds) == 2  # never a third
+                             [(1, READ_ERR + SUMMARY)] * (n + 1) + [(0, "")])
+    assert len(builds) == n + 1  # the first run and the bound of reruns, never one more
     assert rc == 1
+    assert "lake build FAILED" in capsys.readouterr().out
+
+
+def test_build_stops_rerunning_at_the_first_other_error(tmp_path, monkeypatch, capsys):
+    rc, builds = _build_with(tmp_path, monkeypatch,
+                             [(1, READ_ERR + SUMMARY), (1, READ_ERR + OTHER_ERR + SUMMARY),
+                              (0, "")])
+    assert len(builds) == 2 and rc == 1
     assert "lake build FAILED" in capsys.readouterr().out
 
 

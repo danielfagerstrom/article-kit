@@ -1821,6 +1821,9 @@ def lake_store_command() -> list[str] | None:
     return None
 
 
+BUILD_READ_RERUNS = 4  # reruns of `lake build` after a failure that is only "failed to read file"
+
+
 def run_lake_build(form: Path) -> tuple[int, str]:
     """Run `lake build` in `form`, echoing its output as it comes; return the code and the text."""
     p = subprocess.Popen(["lake", "build"], cwd=form, stdout=subprocess.PIPE,
@@ -1873,11 +1876,16 @@ def build_in_place(ex: Exporter, out: Path, paper: Path) -> int:
     form = out / ex.form.name
     print("lake build …", flush=True)
     rc, text = run_lake_build(form)
-    if rc != 0 and only_read_errors(text):
-        # Every error is a file that could not be read: intact files, a transient failure of the
-        # shared store (Paper VI's first build; the same command rerun passed). One rerun, never
-        # more; Lake rebuilds only what is left.
-        print("lake build failed only on 'failed to read file'; rerunning it once …", flush=True)
+    # Every error a file that could not be read: intact files, a transient failure of the shared
+    # store (Paper VI's first build; the same command rerun passed; pyramids-v0.2 failed three
+    # runs in a row, each getting further). Rerun up to BUILD_READ_RERUNS times, only while every
+    # error is of that kind; Lake rebuilds only what is left.
+    reruns = 0
+    while rc != 0 and reruns < BUILD_READ_RERUNS and only_read_errors(text):
+        reruns += 1
+        n = sum(1 for ln in text.splitlines() if "failed to read file" in ln)
+        print(f"lake build failed only on 'failed to read file' ({n} error line(s)); "
+              f"rerun {reruns} of at most {BUILD_READ_RERUNS} …", flush=True)
         rc, text = run_lake_build(form)
     if rc != 0:
         print("lake build FAILED")
