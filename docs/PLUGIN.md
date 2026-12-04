@@ -26,6 +26,7 @@ plugin" is the request.
 | `tighten` skill | `/article-kit:tighten` | `.claude/skills/tighten/` |
 | `mathematician` agent | `mathematician` | `.claude/agents/mathematician.md` |
 | the instruction log (hooks) | — | `hooks/hooks.json`, `hooks/log_load.py` |
+| the Lean guard (hook) | — | `hooks/hooks.json`, `hooks/lean_guard.py` |
 
 **The three standards as skills** (hub Q-0544). The writing, release and drafting-gate standards
 are what a session must keep in force for hours, and a document the session merely read does not
@@ -47,6 +48,22 @@ never blocks and exits 0 when it cannot write. The command is POSIX shell (`pyth
 to `python`): on Linux, macOS and Windows with Git Bash it runs; a Windows session whose hook shell
 is PowerShell gets nothing logged and, on `SessionStart`, a non-blocking hook error. It is how the compaction rate and the rules in force
 late in a session are counted rather than inferred (hub E-0020).
+
+**The Lean guard.** A Lake command in a project whose Mathlib is not built compiles Mathlib from
+source: hours, and nothing says so until it is well under way. It happened every now and then, in
+a fresh clone, a worktree made without the store, or a checkout with its own unbuilt copies of the
+packages. So `hooks/hooks.json` runs `hooks/lean_guard.py` before every Bash and PowerShell
+command (`PreToolUse`, synchronous, 10-second timeout). It reads the command for `lake build`,
+`env`, `lean`, `test`, `exe`, `serve`, `run` or `check-build`, finds the project (the session's
+directory as moved by `cd`, `Set-Location` or Lake's `-d`, then the nearest lakefile above), and
+denies the command when the manifest pins Mathlib and `.lake/packages/mathlib` is missing, is at
+another revision, or has no `Mathlib.olean`. The reason it gives is the fix: the hub's
+`lake-store.py link <project>` when the shared store (`$LAKE_STORE`, else a `.lake-store` beside the
+repository) holds Mathlib built at the pinned revision, and `lake exe cache get` otherwise. It
+lets through `lake exe cache …` (the fix), any command that sets `LEAN_GUARD=off` (a source build
+that is meant), and everything else, silently; any failure lets the command run. It reaches only
+commands a Claude session runs, not an editor's Lean server. `$LAKE_STORE_SCRIPT`, if set, is the
+path the advice prints for `lake-store.py`.
 
 Nothing else. The session **rules** are not in the plugin: they reach an article as
 framework-owned copies under `.claude/rules/article-kit/`, written by `linkage init` and checked
