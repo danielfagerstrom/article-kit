@@ -7,6 +7,15 @@ accumulates under Unreleased. A tag is what the article repositories pin: the re
 
 ## Unreleased
 
+- **A guard against compiling Mathlib from source** (2026-12-04). The plugin's new `PreToolUse` hook,
+  `hooks/lean_guard.py`, denies a Lake command (`build`, `env`, `lean`, `test`, `exe`, `serve`, `run`,
+  `check-build`) in a project whose pinned Mathlib is missing, at another revision or unbuilt, and
+  says the fix: link the project to the shared store when the store holds Mathlib built, else
+  `lake exe cache get`. `lake exe cache …` and `LEAN_GUARD=off` pass; so does everything else, and
+  any failure of the hook. Paper II's mathematician started a source build in a checkout with
+  unbuilt copies of the packages (2026-12-04), and the author reported it happening every now and
+  then. `docs/PLUGIN.md` § "The Lean guard", `tests/test_lean_guard.py`.
+
 - **The scaffold ignores what the blueprint build writes** (2026-12-01). `linkage init` seeds a
   `.gitignore` listing exactly what `scripts/build-blueprint.sh` writes: `.manifest-preview.json`,
   `blueprint/src/print.` with `aux`, `fdb_latexmk`, `fls`, `log`, `out`, `toc`, `pdf` and

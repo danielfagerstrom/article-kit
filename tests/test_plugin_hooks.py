@@ -38,7 +38,7 @@ def lines(data):
 
 def test_the_hooks_file_logs_both_events_asynchronously():
     doc = json.loads(HOOKS.read_text(encoding="utf-8"))
-    events = doc["hooks"]
+    events = {k: v for k, v in doc["hooks"].items() if k != "PreToolUse"}   # the guard: test_lean_guard
     assert set(events) == {"InstructionsLoaded", "SessionStart"}
     (compact,) = events["SessionStart"]
     assert compact["matcher"] == "compact"

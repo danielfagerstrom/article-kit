@@ -1,6 +1,6 @@
 {
   "name": "article-kit",
-  "description": "The article process's shared skills, agents and hooks: the writing, release and drafting-gate standards as skills, the fidelity review, the length pass, the mathematician who writes blueprint nodes and their Lean, and a log of what instructions load when.",
+  "description": "The article process's shared skills, agents and hooks: the writing, release and drafting-gate standards as skills, the fidelity review, the length pass, the mathematician who writes blueprint nodes and their Lean, a log of what instructions load when, and a guard that stops a Lake command from compiling Mathlib from source.",
   "author": {
     "name": "Daniel Fagerstrom"
   },
