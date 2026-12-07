@@ -470,6 +470,29 @@ now written), `records/pyramids/RELEASE-prep-computation-v0.1.md`, item 4.
 
 ---
 
+## `linkage boundary`: the axiom guard does not have to print every tagged declaration
+
+**Wanted by** Paper II (`hemigroup-causal-scale-space-classification`), external review round 2, 2026-12-07.
+
+An external referee asked how the trust base of § 1.4 squares with a theorem restated from the
+companion paper. The check found that the guard file (`CIAxiomGuard.lean`) printed 233 of the 323
+names in the blueprint's `\lean` tags. One unprinted name, the companion's `main_characterization`,
+rested on the companion's cited fact A18, so § 1.4's sentence that Lean names only the facts of
+Table 1 was false, and the appendix's sentence that the guard prints every tagged declaration was
+false too. Nothing in CI could see it, since the guard checks only what it prints. The article
+proved the missing direction on Lean's core (PR 86) and added `scripts/axiom-guard-tags.py`, which
+writes the tagged names into a generated block of the guard and fails `--check` when one is missing.
+
+- **Suggested shape.** `linkage boundary` (or `linkage check --fresh-axioms`) reads every `\lean{}`
+  name of the blueprint and fails when one is not printed by the guard, or prints an axiom outside
+  the trust boundary, Paper I's and the trunk's names included. The article's script is a working
+  model; the pyramids paper's declarations table (`scripts/paper_b_declarations_table.py`) reads
+  the same tags.
+
+Records: Paper II, `records/reviews/check-A-r2-structure.md` (finding iv) and PR 86.
+
+---
+
 *No other open requests.*
 
 ---
