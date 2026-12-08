@@ -1200,6 +1200,23 @@ def test_the_exported_guard_imports_what_the_guard_imports(tmp_path: Path, unblo
     assert "#print axioms Lib.witness_main" in guard
 
 
+def test_the_exported_guard_keeps_a_shared_packages_lines(tmp_path: Path, unblocked) -> None:
+    """The export requires the shared package, so the guard can print its declarations; only a
+    declaration of a module the export does not carry is dropped."""
+    root = build_article(tmp_path / "art")
+    (root / "Formalization" / "CIAxiomGuard.lean").write_text(
+        "import Lib\n#print axioms Lib.main_theorem\n#print axioms Shared.elsewhere\n"
+        "#print axioms Lib.later_theorem\n", encoding="utf-8")
+    out_dir = tmp_path / "export"
+    rc, out, _ = run_cli("--root", str(root), "release", "export", "--module", "line", "--draft",
+                         "--out", str(out_dir))
+    assert rc == 0
+    guard = (out_dir / "Formalization" / "CIAxiomGuard.lean").read_text(encoding="utf-8")
+    assert "#print axioms Shared.elsewhere" in guard
+    assert "#print axioms Lib.later_theorem" not in guard
+    assert "2 #print axioms lines kept, 1 dropped" in out
+
+
 def test_a_figure_beside_the_sources_stays_beside_them(article_repo: Path, unblocked,
                                                        tmp_path) -> None:
     paper = article_repo / "paper"

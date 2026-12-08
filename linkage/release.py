@@ -1208,7 +1208,11 @@ class Exporter:
                 short_pat = decl_pattern(name.split(".")[-1])
                 hits = [h for h, t in exported_text.items()
                         if qualified.search(t) or (ns.search(t) and short_pat.search(t))]
-            if hits:
+            # A shared package's declaration is kept: the export requires the package, so the
+            # guard can print it, and a paper that says the guard prints the axioms of the
+            # earlier papers' declarations its statements name stays true of the export (Paper
+            # II's v0.1 dropped 72 such lines, Paper I's and ScaleSpaceCore's).
+            if hits or self.is_shared(name):
                 kept.append(line)
             else:
                 dropped += 1
