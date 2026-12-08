@@ -1601,6 +1601,18 @@ def test_build_reruns_after_only_read_errors_then_passes_on_the_third_try(
     assert rc == 1  # the stubbed guard failed
 
 
+def test_lakes_exit_code_line_after_a_read_error_still_reruns(tmp_path, monkeypatch, capsys):
+    """Lake prints "error: Lean exited with code 1" after each failed module; it is not an error
+    of another kind, so the build is rerun (Paper II's v0.1)."""
+    exited = "error: Lean exited with code 1\n"
+    rc, builds = _build_with(tmp_path, monkeypatch,
+                             [(1, (READ_ERR + exited) * 2 + SUMMARY), (0, "")])
+    assert len(builds) == 2
+    assert "rerun 1 of at most" in capsys.readouterr().out
+    # ... but a real error with its exit-code line is still a real error.
+    assert not release.only_read_errors(READ_ERR + OTHER_ERR + exited + SUMMARY)
+
+
 def test_build_reports_failure_after_the_bound_of_read_error_reruns(tmp_path, monkeypatch, capsys):
     n = release.BUILD_READ_RERUNS
     rc, builds = _build_with(tmp_path, monkeypatch,
