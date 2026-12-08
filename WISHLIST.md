@@ -496,3 +496,39 @@ Records: Paper II, `records/reviews/check-A-r2-structure.md` (finding iv) and PR
 *No other open requests.*
 
 ---
+
+---
+
+## `release export --build`: a build off the laptop when the reruns run out
+
+**Wanted by** hemigroup-causal-scale-space-classification (Paper II), release `v0.1`, 2026-12-08.
+
+On the Windows laptop the export's Lean build failed five times running on the same seven Mathlib
+`.olean.private` files, "failed to read file", with the files intact in the shared store and every
+other application closed. The four reruns of `BUILD_READ_RERUNS` did not get past it. The same export,
+copied to the VM as a tarball and built there by a hand-written script (link the store, `lake build`,
+then the guard into `axioms.txt`), passed on its first run in about six minutes. The guard's output was
+then compared with the paper's printed block by `release.paper_axiom_lines` / `axiom_mismatches`, again
+by hand. `RELEASE.md` item 5 already lets the author choose the VM; what is missing is the command.
+
+- **Suggested shape.** `linkage release export … --build-on vm`: tar the export, copy it over
+  `vm.sh`/IAP, link the store there, build, run the guard, copy `axioms.txt` back and run the same
+  comparison `--build` runs locally. Or, smaller: `linkage release guard-check --export <dir>`, which
+  runs that comparison and the trust-boundary check on an `axioms.txt` produced anywhere, so the
+  hand-rolled half disappears.
+
+Records: Paper II's `CHANGELOG.md` `v0.1` entry; the build script was a session's scratch file.
+
+---
+
+## `release export --dry-run`: the source checkout's `INDEX.md` shows as modified
+
+**Wanted by** hemigroup-causal-scale-space-classification (Paper II), release `v0.1`, 2026-12-08.
+
+The dry run regenerates `<lean>/INDEX.md` in the development checkout. On Windows with
+`core.autocrlf=true` the file is stored LF and checked out CRLF; the regenerated file is written LF,
+so `git status` reports it modified with no change in content, after every dry run. It had to be
+restored by hand three times in one release, and a session that commits with `-a` would commit noise.
+
+- **Suggested shape.** Leave the file alone when the regenerated text equals the old one up to line
+  endings; or write it with the line endings the file already has.
