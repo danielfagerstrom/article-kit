@@ -401,7 +401,32 @@ def tags_article(article, *, guard=GUARD, trust=("Art.ax",), lib=None):
     return article
 
 
-PRINT_BOTH = GUARD + "\n#print axioms Art.other\n"
+PRINT_BOTH = GUARD + (
+    "\n/-- info: 'Art.other' does not depend on any axioms -/\n"
+    "#guard_msgs in\n#print axioms Art.other\n")
+
+
+def test_every_tag_fails_on_a_printed_name_without_a_pin(article):
+    rep = report(tags_article(article, guard=GUARD + "\n#print axioms Art.other\n"))
+    msgs = tagged(rep.fatal, "tag-pin")
+    assert len(msgs) == 1 and "`Art.other`" in msgs[0]
+    assert not tagged(rep.fatal, "tag-print")
+    assert rep.stats["tagged_unpinned"] == 1
+
+
+def test_every_tag_reads_tags_outside_statement_nodes(article):
+    from fixtures.article import statement
+
+    tags_article(article, guard=PRINT_BOTH)
+    article.blueprint(
+        statement(lean="Art.main, Art.other", label="thm:a",
+                  proof="By \\lean{Art.hidden} and the lemma.")
+        + "\n\\begin{remark}See \\lean{Art.remarked}. % \\lean{Art.commented}\n\\end{remark}\n"
+        + "\\input{extra}\n")
+    article.part("extra.tex", "Prose with \\lean{Art.parted}.\n")
+    msgs = tagged(report(article).fatal, "tag-print")
+    names = {m.split("`")[1] for m in msgs}
+    assert names == {"Art.hidden", "Art.remarked", "Art.parted"}
 
 
 def test_every_tag_clean_repo_passes(article):

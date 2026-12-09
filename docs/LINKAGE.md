@@ -408,12 +408,14 @@ the PDF, so private wiki slugs never leak into the public (Zenodo) build.
       The guard checks only what it prints, so a declaration a `\lean{}` tag names and the guard leaves
       out can rest on an axiom nothing looks at (Paper II's guard printed 233 of the blueprint's 323
       names; one unprinted name rested on a cited fact). With the key set, `linkage boundary` reads
-      every `\lean{}` name of the blueprint's statement nodes — Paper I's and the trunk's included — and
-      fails with `[tag-print]` for each that is not the subject of a `#print axioms` line in the guard
-      file. Nodes marked `\notready` are skipped (the guard does not import a skeleton). A printed name
-      is held to the trust boundary as before: a pin on an axiom `trust-boundary.txt` does not declare
-      fails check 1, and an unpinned print is read by `linkage axioms --check`. A generated block in the
-      guard, as Paper II's `scripts/axiom-guard-tags.py` writes, is the way to keep the lines current.
+      every `\lean{}` tag of the whole blueprint text — parts files, proofs and remarks included, Paper I's
+      and the trunk's too; `%` comments are ignored — and fails with `[tag-print]` for each name that is not
+      the subject of a `#print axioms` line in the guard file. A name tagged only in `\notready` nodes is
+      skipped (the guard does not import a skeleton). Each printed tagged name must also sit under a
+      `#guard_msgs` pin, or it fails with `[tag-pin]`: an unpinned line is read only as part of the union,
+      so its own axioms would not be held to the boundary. A pin on an axiom `trust-boundary.txt` does not
+      declare fails check 1. A generated block in the guard must therefore write pinned blocks, which the
+      Paper II script's bare `#print axioms` lines do not yet.
       Without the key the check does not run, and the summary line shows the tagged and unprinted counts
       only when it does.
 

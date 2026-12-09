@@ -305,32 +305,54 @@ def _check_tags(cfg: Config, rep: Report, guard: str | None) -> None:
     The guard checks only what it prints, so a tagged declaration it leaves out can rest on
     an axiom nothing looks at. Every name in a `\lean{}` tag of the blueprint (Paper I's and
     the trunk's included; the nodes marked `\notready` excepted, since the guard does not
-    import a skeleton) must be the subject of a `#print axioms` line in the guard file. The
-    axioms of each printed name are held to the trust boundary by check 1 (a pin outside it
-    fails) and by `linkage axioms --check` (the union), so a printed name cannot sit outside
-    it either.
+    import a skeleton) must be the subject of a `#print axioms` line in the guard file. Tags
+    are read from the whole blueprint text (parts files, proofs and remarks included). Each
+    printed name must also carry a `#guard_msgs` pin, whose axioms check 1 holds to the trust
+    boundary; an unpinned line is read only as part of the union, so it is not enough.
     """
     from .parse_latex import blueprint_nodes, read_blueprint
 
     if guard is None or not cfg.blueprint.is_file():
         return
-    printed = {p.decl for p in pins(guard)}
+    found = pins(guard)
+    printed = {p.decl for p in found}
+    pinned = {p.decl for p in found if p.guarded and p.axioms is not None}
     rel = cfg.boundary.guard.relative_to(cfg.root).as_posix()
-    tags: dict[str, str] = {}
-    for n in blueprint_nodes(read_blueprint(cfg.blueprint), cfg):
-        if n.notready:
-            continue
+    text = read_blueprint(cfg.blueprint)
+    nodes = blueprint_nodes(text, cfg)
+    ready = {d for n in nodes if not n.notready for d in n.lean}
+    skeleton = {d for n in nodes if n.notready for d in n.lean} - ready
+    labels: dict[str, str] = {}
+    for n in nodes:
         for d in n.lean:
-            tags.setdefault(d, n.label or "?")
+            labels.setdefault(d, n.label or "?")
+    # Every tag of the whole blueprint text, parts files included: a tag in a proof, a
+    # remark or between environments is as unchecked as one in a statement.
+    tags: dict[str, str] = {}
+    stripped = re.sub(r"(?<!\\)%[^\n]*", "", text)
+    for m in re.finditer(r"\\lean\{([^}]+)\}", stripped):
+        for d in (x.strip() for x in m.group(1).split(",")):
+            if d and d not in skeleton:
+                tags.setdefault(d, labels.get(d, "a tag outside a statement node"))
     missing = [(t, lab) for t, lab in tags.items()
                if t not in printed and not lean_name_matches(t, printed)]
+    gone = {t for t, _ in missing}
+    unpinned = [(t, lab) for t, lab in tags.items()
+                if t not in gone and t not in pinned
+                and not lean_name_matches(t, pinned)]
     rep.stats["tagged"] = len(tags)
     rep.stats["tagged_unprinted"] = len(missing)
+    rep.stats["tagged_unpinned"] = len(unpinned)
     for t, lab in missing:
         rep.fatal.append(
             f"[tag-print] `{t}` (the \\lean tag of `{lab}`) is not printed by {rel} — the "
             f"guard checks only what it prints, so this declaration may rest on an axiom "
             f"outside the trust boundary and nothing would fail. Add `#print axioms {t}`")
+    for t, lab in unpinned:
+        rep.fatal.append(
+            f"[tag-pin] `{t}` (the \\lean tag of `{lab}`) is printed by {rel} without a "
+            f"`#guard_msgs` pin — its axioms are not read here, so it could rest on one "
+            f"outside the trust boundary. Pin it: `/-- info: … -/ #guard_msgs in`")
 
 
 def _names(path: Path) -> set[str]:
