@@ -388,7 +388,9 @@ def cmd_boundary(args) -> int:
     print(f"Boundary harness: {s.get('headline', 0)} headline declaration(s), "
           f"{s.get('pins', 0)} pinned axiom block(s), {s.get('probes', 0)} probe(s), "
           f"{s.get('adversarial', 0)} adversarial goal(s), "
-          f"{s.get('shadows', 0)} name collision(s).")
+          f"{s.get('shadows', 0)} name collision(s)."
+          + (f" {s['tagged']} tagged name(s), {s['tagged_unprinted']} unprinted."
+             if "tagged" in s else ""))
     for a in rep.advisory:
         print("  advisory " + a)
     if rep.fatal:

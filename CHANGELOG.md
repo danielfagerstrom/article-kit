@@ -7,6 +7,16 @@ accumulates under Unreleased. A tag is what the article repositories pin: the re
 
 ## Unreleased
 
+- **`linkage boundary` can fail on a tagged name the guard does not print** (2026-12-09). A new opt-in
+  key, `[boundary] every_tag = true`, reads every `\lean{}` tag of the whole blueprint text (parts
+  files, proofs and remarks too; names tagged only in `\notready` nodes excepted) and reports
+  `[tag-print]` for each that no `#print axioms` line of the guard file prints, and `[tag-pin]` for
+  each printed without a `#guard_msgs` pin; a pin on an axiom outside `trust-boundary.txt` fails
+  check 1. Without the
+  key nothing changes. Paper II's guard printed 233 of 323 tagged names and one unprinted name rested
+  on a cited fact (Paper II PR 86); run on its checkout the check finds 323 tagged, 0 unprinted.
+  `docs/LINKAGE.md` rule 5 item 5, `tests/test_boundary.py`.
+
 - **A guard against compiling Mathlib from source** (2026-12-04). The plugin's new `PreToolUse` hook,
   `hooks/lean_guard.py`, denies a Lake command (`build`, `env`, `lean`, `test`, `exe`, `serve`, `run`,
   `check-build`) in a project whose pinned Mathlib is missing, at another revision or unbuilt, and
