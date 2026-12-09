@@ -128,6 +128,9 @@ class Boundary:
     what differs. The entry is the review record, so an empty reason is an error."""
     standard_notions_extra: tuple[str, ...] = ()
     """Names this article adds to the standard-notion list (`boundary.STANDARD_NOTIONS`)."""
+    every_tag: bool = False
+    r"""Opt in to check 5: the guard file prints every `\lean{}` name of the blueprint (the
+    `\notready` nodes excepted), and each printed pin stays inside the trust boundary."""
 
 
 @dataclass
@@ -661,6 +664,13 @@ def load(root: Path | None = None, *, validate: bool = True) -> Config:
                     f"{CONFIG_NAME}: `[boundary] {key}` must be a list of strings")
             return tuple(v)
 
+        def flag(key: str) -> bool:
+            v = bt.get(key, False)
+            if not isinstance(v, bool):
+                raise ConfigError(
+                    f"{CONFIG_NAME}: `[boundary] {key}` must be true or false, not {v!r}")
+            return v
+
         def paths(key: str) -> tuple[Path, ...]:
             """One path or a list of them; a path given twice is read once."""
             v = bt.get(key)
@@ -687,6 +697,7 @@ def load(root: Path | None = None, *, validate: bool = True) -> Config:
             headline=strs("headline"),
             shadows={k: str(v) for k, v in shadows.items()},
             standard_notions_extra=strs("standard_notions_extra"),
+            every_tag=flag("every_tag"),
         )
 
     slug = raw.get("slug")

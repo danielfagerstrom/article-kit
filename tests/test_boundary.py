@@ -383,3 +383,60 @@ def test_declarations_split_on_the_next_declaration():
 def test_backticked_sorry_in_a_docstring_is_not_a_sorry():
     d = boundary.declarations("/-- `sorry`-free -/\ntheorem a : True := trivial\n")[0]
     assert not d.is_sorry
+
+
+# --- check 5: the guard prints every \lean{} name (opt-in `every_tag`) ----------
+
+TAGS_TABLE = TABLE + "every_tag = true\n"
+
+
+def tags_article(article, *, guard=GUARD, trust=("Art.ax",), lib=None):
+    from fixtures.article import statement
+
+    built(article, table=TAGS_TABLE, guard=guard,
+          lib=lib or (LIB + "axiom ax : True\n"))
+    article.trust(*trust)
+    article.blueprint(statement(lean="Art.main, Art.other", label="thm:a")
+                      + statement(lean="Art.skel", label="thm:b", notready=True))
+    return article
+
+
+PRINT_BOTH = GUARD + "\n#print axioms Art.other\n"
+
+
+def test_every_tag_clean_repo_passes(article):
+    rep = report(tags_article(article, guard=PRINT_BOTH))
+    assert rep.fatal == []
+    assert rep.stats["tagged"] == 2 and rep.stats["tagged_unprinted"] == 0
+
+
+def test_every_tag_fails_on_a_name_the_guard_does_not_print(article):
+    rep = report(tags_article(article))
+    msgs = tagged(rep.fatal, "tag-print")
+    assert len(msgs) == 1 and "`Art.other`" in msgs[0] and "thm:a" in msgs[0]
+    assert rep.stats["tagged_unprinted"] == 1
+
+
+def test_every_tag_fails_on_a_printed_name_outside_the_boundary(article):
+    guard = GUARD + (
+        "\n/-- info: 'Art.other' depends on axioms: [Art.ax] -/\n"
+        "#guard_msgs in\n#print axioms Art.other\n")
+    # Art.ax is not in the boundary here, so the pin on a tagged name is refused
+    rep = report(tags_article(article, guard=guard, trust=()))
+    assert not tagged(rep.fatal, "tag-print")
+    assert any("`Art.ax`" in m for m in tagged(rep.fatal, "axiom-pin"))
+
+
+def test_every_tag_off_by_default(article):
+    from fixtures.article import statement
+
+    built(article)
+    article.blueprint(statement(lean="Art.main, Art.other"))
+    rep = report(article)
+    assert rep.fatal == [] and "tagged" not in rep.stats
+
+
+def test_every_tag_cli_exit_code(article):
+    tags_article(article)
+    rc, out, _ = run_cli("--root", str(article.root), "boundary")
+    assert rc == 1 and "tag-print" in out

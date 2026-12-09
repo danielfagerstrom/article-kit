@@ -32,7 +32,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import trust
-from .artifacts import DECL_HEADS, resolve_lean_name
+from .artifacts import DECL_HEADS, lean_name_matches, resolve_lean_name
 from .config import Config
 
 # --- reading Lean source ------------------------------------------------------
@@ -294,7 +294,43 @@ def run(cfg: Config, *, strict_shadows: bool = False,
     _check_probes(cfg, rep, probes, complete=len(probes) == len(b.probes))
     _check_adversarial(cfg, rep, adversarial)
     _check_shadows(cfg, rep, strict=strict_shadows, with_mathlib=with_mathlib)
+    if b.every_tag:
+        _check_tags(cfg, rep, guard)
     return rep
+
+
+def _check_tags(cfg: Config, rep: Report, guard: str | None) -> None:
+    r"""Check 5 (opt-in, `[boundary] every_tag = true`) — the guard prints every `\lean{}` name.
+
+    The guard checks only what it prints, so a tagged declaration it leaves out can rest on
+    an axiom nothing looks at. Every name in a `\lean{}` tag of the blueprint (Paper I's and
+    the trunk's included; the nodes marked `\notready` excepted, since the guard does not
+    import a skeleton) must be the subject of a `#print axioms` line in the guard file. The
+    axioms of each printed name are held to the trust boundary by check 1 (a pin outside it
+    fails) and by `linkage axioms --check` (the union), so a printed name cannot sit outside
+    it either.
+    """
+    from .parse_latex import blueprint_nodes, read_blueprint
+
+    if guard is None or not cfg.blueprint.is_file():
+        return
+    printed = {p.decl for p in pins(guard)}
+    rel = cfg.boundary.guard.relative_to(cfg.root).as_posix()
+    tags: dict[str, str] = {}
+    for n in blueprint_nodes(read_blueprint(cfg.blueprint), cfg):
+        if n.notready:
+            continue
+        for d in n.lean:
+            tags.setdefault(d, n.label or "?")
+    missing = [(t, lab) for t, lab in tags.items()
+               if t not in printed and not lean_name_matches(t, printed)]
+    rep.stats["tagged"] = len(tags)
+    rep.stats["tagged_unprinted"] = len(missing)
+    for t, lab in missing:
+        rep.fatal.append(
+            f"[tag-print] `{t}` (the \\lean tag of `{lab}`) is not printed by {rel} — the "
+            f"guard checks only what it prints, so this declaration may rest on an axiom "
+            f"outside the trust boundary and nothing would fail. Add `#print axioms {t}`")
 
 
 def _names(path: Path) -> set[str]:

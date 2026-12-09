@@ -404,6 +404,19 @@ the PDF, so private wiki slugs never leak into the public (Zenodo) build.
       `paths.lean_packages`, and `--with-mathlib` consults a checked-out Mathlib — thousands of files,
       so a deliberate run, not a per-push check.
 
+   5. **Every tagged declaration is printed** (`[boundary] every_tag = true`, opt-in, 2026-12-09, Q-1039).
+      The guard checks only what it prints, so a declaration a `\lean{}` tag names and the guard leaves
+      out can rest on an axiom nothing looks at (Paper II's guard printed 233 of the blueprint's 323
+      names; one unprinted name rested on a cited fact). With the key set, `linkage boundary` reads
+      every `\lean{}` name of the blueprint's statement nodes — Paper I's and the trunk's included — and
+      fails with `[tag-print]` for each that is not the subject of a `#print axioms` line in the guard
+      file. Nodes marked `\notready` are skipped (the guard does not import a skeleton). A printed name
+      is held to the trust boundary as before: a pin on an axiom `trust-boundary.txt` does not declare
+      fails check 1, and an unpinned print is read by `linkage axioms --check`. A generated block in the
+      guard, as Paper II's `scripts/axiom-guard-tags.py` writes, is the way to keep the lines current.
+      Without the key the check does not run, and the summary line shows the tagged and unprinted counts
+      only when it does.
+
    The whole harness reads source text only: no Lean, no toolchain, no network, so it runs in the same
    offline job the manifest emitter runs in, and CI calls it before it ever starts a build.
 
