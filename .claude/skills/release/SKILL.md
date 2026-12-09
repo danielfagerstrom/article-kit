@@ -114,6 +114,17 @@ In order; a release is not done until the last item.
    error is of that kind; it prints each rerun and its error count. Pyramids `v0.2` failed three
    runs in a row this way before the fourth passed. Any other error, or a failure after the
    fourth rerun, is a failure.
+   **When the laptop build fails** (Paper II's `v0.1`: five builds on the same seven Mathlib
+   `.olean.private` files, 2026-12-08), build the export on the VM (copy it over, link the store,
+   `lake build`, `lake env lean CIAxiomGuard.lean > axioms.txt`; about six minutes there), copy
+   `axioms.txt` back to the export's root and run
+   `linkage release guard-check --export <export>`. It compares every `#print axioms` line the
+   paper's verbatim blocks print with the guard's line, by declaration name (what `--build` does
+   after its guard), and checks that every axiom listed is one of Lean's three or a name of the
+   export's `blueprint/trust-boundary.txt`. It exits non-zero and names each declaration that
+   differs, is missing from the guard, or rests on an axiom outside the boundary, and exits 2 when
+   the paper prints no `#print axioms` block at all. A
+   `--build-on vm` that does the copying too is not built.
 6. **Deposit** (author): `reserve` a draft (checklist item 3), `upload` the PDF and a zip of the
    tagged tree — which also makes the PDF the draft's default preview — then read the draft
    deposit as a stranger would (title, abstract, creator with ORCID, licence, version, date,

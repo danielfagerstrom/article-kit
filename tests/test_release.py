@@ -563,6 +563,72 @@ def test_axiom_mismatches_reports_a_name_the_guard_does_not_print() -> None:
         [" Lib.a: printed by the paper, not by the guard"]
 
 
+# ---- guard-check: an axioms.txt made elsewhere ------------------------------------------------
+
+def guard_export(tmp_path: Path, axioms: str, boundary: str = "# names\nLib.iface\n") -> Path:
+    exp = tmp_path / "export"
+    (exp / "paper").mkdir(parents=True)
+    (exp / "blueprint").mkdir()
+    (exp / "paper" / "main.tex").write_text(MULTI_AXIOM_TEX, encoding="utf-8")
+    (exp / "blueprint" / "trust-boundary.txt").write_text(boundary, encoding="utf-8")
+    (exp / "axioms.txt").write_text(axioms, encoding="utf-8")
+    return exp
+
+
+def guard_text(paper: Path) -> str:
+    return "\n".join(release.paper_axiom_lines(paper).values()) + "\n"
+
+
+def test_guard_check_passes_when_the_guard_matches_the_paper(tmp_path: Path, capsys) -> None:
+    paper = tmp_path / "p"
+    paper.mkdir()
+    (paper / "main.tex").write_text(MULTI_AXIOM_TEX, encoding="utf-8")
+    exp = guard_export(tmp_path, guard_text(paper))
+    assert release.guard_check(exp) == 0
+    assert "paper block matches the guard" in capsys.readouterr().out
+
+
+def test_guard_check_names_the_declaration_that_differs(tmp_path: Path, capsys) -> None:
+    paper = tmp_path / "p"
+    paper.mkdir()
+    (paper / "main.tex").write_text(MULTI_AXIOM_TEX, encoding="utf-8")
+    text = guard_text(paper).replace(
+        "'Lib.second_theorem' depends on axioms: [propext]",
+        "'Lib.second_theorem' depends on axioms: [propext, Classical.choice]")
+    assert text != guard_text(paper)
+    assert release.guard_check(guard_export(tmp_path, text)) == 1
+    out = capsys.readouterr().out
+    assert "MISMATCH" in out and "Lib.second_theorem" in out and "Lib.main_theorem" not in out
+
+
+def test_guard_check_reports_a_declaration_missing_from_the_guard(tmp_path: Path, capsys) -> None:
+    paper = tmp_path / "p"
+    paper.mkdir()
+    (paper / "main.tex").write_text(MULTI_AXIOM_TEX, encoding="utf-8")
+    text = "\n".join(ln for ln in guard_text(paper).splitlines()
+                     if "third_theorem" not in ln) + "\n"
+    assert release.guard_check(guard_export(tmp_path, text)) == 1
+    assert "Lib.third_theorem: printed by the paper, not by the guard" in capsys.readouterr().out
+
+
+def test_guard_check_refuses_an_axiom_outside_the_trust_boundary(tmp_path: Path, capsys) -> None:
+    text = "'Lib.a' depends on axioms: [propext, Lib.iface, Lib.sneaky]\n"
+    assert release.guard_check(guard_export(tmp_path, text)) == 1
+    out = capsys.readouterr().out
+    assert "Lib.a" in out and "Lib.sneaky" in out and "Lib.iface," not in out
+
+
+def test_guard_check_needs_an_axioms_file_with_lines(tmp_path: Path, capsys) -> None:
+    assert release.guard_check(guard_export(tmp_path, "error: nothing\n")) == 2
+
+
+def test_guard_check_fails_when_the_paper_prints_no_axioms_block(tmp_path: Path, capsys) -> None:
+    exp = guard_export(tmp_path, "'Lib.a' depends on axioms: [propext]\n")
+    (exp / "paper" / "main.tex").write_text("\\documentclass{article}\n", encoding="utf-8")
+    assert release.guard_check(exp) == 2
+    assert "the paper prints no #print axioms block" in capsys.readouterr().out
+
+
 # ---- the deposit date: the changelog entry, not the export's run date -------------------------
 
 def test_deposit_date_is_read_from_the_changelog_entry(tmp_path: Path) -> None:

@@ -488,11 +488,11 @@ then the guard into `axioms.txt`), passed on its first run in about six minutes.
 then compared with the paper's printed block by `release.paper_axiom_lines` / `axiom_mismatches`, again
 by hand. `RELEASE.md` item 5 already lets the author choose the VM; what is missing is the command.
 
-- **Suggested shape.** `linkage release export … --build-on vm`: tar the export, copy it over
-  `vm.sh`/IAP, link the store there, build, run the guard, copy `axioms.txt` back and run the same
-  comparison `--build` runs locally. Or, smaller: `linkage release guard-check --export <dir>`, which
-  runs that comparison and the trust-boundary check on an `axioms.txt` produced anywhere, so the
-  hand-rolled half disappears.
+- **Built (Q-1053).** The smaller shape: `linkage release guard-check --export <dir>` runs that
+  comparison and the trust-boundary check on an `axioms.txt` produced anywhere (`RELEASE.md` item 5).
+- **Not built.** `linkage release export … --build-on vm`: tar the export, copy it over
+  `vm.sh`/IAP, link the store there, build, run the guard, copy `axioms.txt` back and run the
+  comparison.
 
 Records: Paper II's `CHANGELOG.md` `v0.1` entry; the build script was a session's scratch file.
 
