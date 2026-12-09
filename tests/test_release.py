@@ -622,6 +622,13 @@ def test_guard_check_needs_an_axioms_file_with_lines(tmp_path: Path, capsys) -> 
     assert release.guard_check(guard_export(tmp_path, "error: nothing\n")) == 2
 
 
+def test_guard_check_fails_when_the_paper_prints_no_axioms_block(tmp_path: Path, capsys) -> None:
+    exp = guard_export(tmp_path, "'Lib.a' depends on axioms: [propext]\n")
+    (exp / "paper" / "main.tex").write_text("\\documentclass{article}\n", encoding="utf-8")
+    assert release.guard_check(exp) == 2
+    assert "the paper prints no #print axioms block" in capsys.readouterr().out
+
+
 # ---- the deposit date: the changelog entry, not the export's run date -------------------------
 
 def test_deposit_date_is_read_from_the_changelog_entry(tmp_path: Path) -> None:

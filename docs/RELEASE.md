@@ -141,7 +141,8 @@ In order; a release is not done until the last item.
    paper's verbatim blocks print with the guard's line, by declaration name (what `--build` does
    after its guard), and checks that every axiom listed is one of Lean's three or a name of the
    export's `blueprint/trust-boundary.txt`. It exits non-zero and names each declaration that
-   differs, is missing from the guard, or rests on an axiom outside the boundary. A
+   differs, is missing from the guard, or rests on an axiom outside the boundary, and exits 2 when
+   the paper prints no `#print axioms` block at all. A
    `--build-on vm` that does the copying too is not built.
 6. **Deposit** (author): `reserve` a draft (checklist item 3), `upload` the PDF and a zip of the
    tagged tree — which also makes the PDF the draft's default preview — then read the draft

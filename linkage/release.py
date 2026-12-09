@@ -1938,8 +1938,13 @@ def compare_paper_block(paper: Path, guard_stdout: str, headline: str) -> int:
         print(f"the paper prints no #print axioms block for {headline}; the guard's line is\n"
               f" {got.get(headline, '')}")
         return 0
-    # Every name the paper prints a line for is checked, not only the headline: a block holding
-    # several declarations must match the guard line for line, by name.
+    return compare_axiom_blocks(want, got)
+
+
+def compare_axiom_blocks(want: dict, got: dict) -> int:
+    """The headline-free core shared by `--build` and `guard-check`: every name the paper prints
+    a line for is checked, not only the headline, so a block holding several declarations must
+    match the guard line for line, by name. Print the verdict, return 1 on a mismatch."""
     mismatches = axiom_mismatches(want, got)
     if mismatches:
         print("MISMATCH\n" + "\n".join(mismatches))
@@ -1991,11 +1996,6 @@ def guard_check(export: Path) -> int:
         print(f"trust boundary holds for {len(got)} declaration(s)")
     want = paper_axiom_lines(paper)
     if not want:
-        print("the paper prints no #print axioms block; nothing to compare")
-        return rc
-    mismatches = axiom_mismatches(want, got)
-    if mismatches:
-        print("MISMATCH\n" + "\n".join(mismatches))
-        return 1
-    print("paper block matches the guard")
-    return rc
+        print("guard-check: the paper prints no #print axioms block; nothing to compare")
+        return 2
+    return max(rc, compare_axiom_blocks(want, got))
