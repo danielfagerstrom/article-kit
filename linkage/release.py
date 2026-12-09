@@ -1925,8 +1925,15 @@ def build_in_place(ex: Exporter, out: Path, paper: Path) -> int:
     if not headline:
         print("the module names no headline declaration; the guard's output is in axioms.txt")
         return 0
+    return compare_paper_block(paper, r.stdout, headline)
+
+
+def compare_paper_block(paper: Path, guard_stdout: str, headline: str) -> int:
+    """Check the paper's printed `#print axioms` blocks against the guard's output (the part of
+    `--build` that follows the guard run, and all of `guard-check`); print the verdict, return
+    the exit code."""
     want = paper_axiom_lines(paper)
-    got = axiom_lines(r.stdout)
+    got = axiom_lines(guard_stdout)
     if headline not in want:
         print(f"the paper prints no #print axioms block for {headline}; the guard's line is\n"
               f" {got.get(headline, '')}")
@@ -1939,3 +1946,56 @@ def build_in_place(ex: Exporter, out: Path, paper: Path) -> int:
         return 1
     print("paper block matches the guard")
     return 0
+
+
+LOGICAL_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+AXIOM_LIST_RE = re.compile(r"'([^']+)' depends on axioms: \[([^\]]*)\]")
+
+
+def boundary_violations(guard_stdout: str, boundary: set[str]) -> list[str]:
+    """One report line for every declaration whose guard line lists an axiom that is neither one
+    of Lean's three logical axioms nor a name of `blueprint/trust-boundary.txt`."""
+    report = []
+    for name, axioms in AXIOM_LIST_RE.findall(guard_stdout):
+        extra = [a.strip() for a in axioms.split(",") if a.strip()
+                 and a.strip() not in LOGICAL_AXIOMS and a.strip() not in boundary]
+        if extra:
+            report.append(f" {name}: axiom(s) outside the trust boundary: {', '.join(extra)}")
+    return report
+
+
+def guard_check(export: Path) -> int:
+    """`guard-check`: the axiom comparison of `--build` and the trust-boundary check, on the
+    `axioms.txt` of an export whose Lean build ran elsewhere (the VM, after the laptop's build
+    failed). Exit 0 when both pass, 1 on a mismatch or a violation, 2 when the export lacks a
+    part."""
+    axioms = export / "axioms.txt"
+    paper = export / "paper"
+    if not axioms.is_file() or not paper.is_dir():
+        print(f"guard-check: {export} has no axioms.txt or no paper/")
+        return 2
+    text = axioms.read_text(encoding="utf-8", errors="replace")
+    got = axiom_lines(text)
+    if not got:
+        print("guard-check: axioms.txt holds no `'<name>' depends on axioms: [...]` line")
+        return 2
+    bfile = export / "blueprint" / "trust-boundary.txt"
+    boundary = ({ln.strip() for ln in bfile.read_text(encoding="utf-8").splitlines()
+                 if ln.strip() and not ln.lstrip().startswith("#")} if bfile.is_file() else set())
+    rc = 0
+    violations = boundary_violations(text, boundary)
+    if violations:
+        print("TRUST BOUNDARY\n" + "\n".join(violations))
+        rc = 1
+    else:
+        print(f"trust boundary holds for {len(got)} declaration(s)")
+    want = paper_axiom_lines(paper)
+    if not want:
+        print("the paper prints no #print axioms block; nothing to compare")
+        return rc
+    mismatches = axiom_mismatches(want, got)
+    if mismatches:
+        print("MISMATCH\n" + "\n".join(mismatches))
+        return 1
+    print("paper block matches the guard")
+    return rc

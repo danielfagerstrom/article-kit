@@ -540,6 +540,10 @@ def cmd_release_export(args) -> int:
     return release.export(cfg, args)
 
 
+def cmd_release_guard_check(args) -> int:
+    return release_mod.guard_check(Path(args.export))
+
+
 def cmd_release_zenodo(args) -> int:
     from . import zenodo
     return zenodo.main(args)
@@ -914,6 +918,13 @@ def build_parser() -> argparse.ArgumentParser:
                     help="print the closure, regenerate the Lean tree's INDEX.md, and stop; "
                          "with --out, also list the files of DIR the export would remove")
     rx.set_defaults(func=cmd_release_export)
+
+    rg = rsub.add_parser("guard-check",
+                         help="check an axioms.txt built elsewhere against the paper's block "
+                              "and the trust boundary")
+    rg.add_argument("--export", required=True,
+                    help="the export directory, holding the axioms.txt the guard wrote")
+    rg.set_defaults(func=cmd_release_guard_check)
 
     rz = rsub.add_parser("zenodo", help="deposit an export on Zenodo (author-only steps)",
                          description=zenodo_mod.__doc__,
