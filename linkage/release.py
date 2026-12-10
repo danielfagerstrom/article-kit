@@ -1179,7 +1179,18 @@ class Exporter:
                     "The tag names one of them; the table above lists all, so read the "
                     "namespace.", ""]
             out += [f"- `{d}`: " + ", ".join(f"`{h}`" for h in hits) for d, hits in ambiguous]
-        write(path, "\n".join(out) + "\n")
+        text = "\n".join(out) + "\n"
+        # A checkout with `core.autocrlf` holds the file CRLF: keep its line endings, so a dry run
+        # leaves no change `git status` would report.
+        if path.exists():
+            old = path.read_bytes()
+            if b"\r\n" in old:
+                text = text.replace("\n", "\r\n")
+            if old == text.encode("utf-8"):
+                if _recorded is not None:
+                    _recorded.add(_key(path))
+                return len(rows), len(unfound), len(ambiguous)
+        write(path, text)
         return len(rows), len(unfound), len(ambiguous)
 
     # -- generated Lean and metadata ---------------------------------------------------------

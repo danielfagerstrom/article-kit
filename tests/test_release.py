@@ -426,6 +426,52 @@ def test_dry_run_reports_the_closure_and_writes_the_index(article_repo: Path, un
     assert "Shared.elsewhere" in index
 
 
+def test_dry_run_leaves_a_crlf_index_byte_identical(article_repo: Path, unblocked) -> None:
+    args = ("--root", str(article_repo), "release", "export", "--module", "line", "--dry-run")
+    path = article_repo / "Formalization" / "INDEX.md"
+    assert run_cli(*args)[0] == 0
+    lf = path.read_bytes()
+    assert b"\r" not in lf
+    # a Windows checkout under core.autocrlf holds the same text with CRLF endings
+    crlf = lf.replace(b"\n", b"\r\n")
+    path.write_bytes(crlf)
+    assert run_cli(*args)[0] == 0
+    assert path.read_bytes() == crlf
+    # an LF file stays LF
+    path.write_bytes(lf)
+    assert run_cli(*args)[0] == 0
+    assert path.read_bytes() == lf
+
+
+def test_dry_run_does_not_rewrite_a_crlf_index(article_repo: Path, unblocked) -> None:
+    args = ("--root", str(article_repo), "release", "export", "--module", "line", "--dry-run")
+    path = article_repo / "Formalization" / "INDEX.md"
+    assert run_cli(*args)[0] == 0
+    path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+    os.utime(path, ns=(10**18, 10**18))
+    assert run_cli(*args)[0] == 0
+    assert path.stat().st_mtime_ns == 10**18
+
+
+def test_a_real_export_ships_the_same_index_from_a_crlf_checkout(article_repo: Path, unblocked,
+                                                                 tmp_path) -> None:
+    def shipped(name: str, crlf: bool) -> bytes | None:
+        src = article_repo / "Formalization" / "INDEX.md"
+        if crlf and src.exists():
+            src.write_bytes(src.read_bytes().replace(b"\n", b"\r\n"))
+        out_dir = tmp_path / name
+        rc, *_ = run_cli("--root", str(article_repo), "release", "export",
+                         "--module", "line", "--draft", "--out", str(out_dir))
+        assert rc == 0
+        f = out_dir / "Formalization" / "INDEX.md"
+        return f.read_bytes() if f.exists() else None
+
+    lf = shipped("lf", False)
+    crlf = shipped("crlf", True)
+    assert crlf == lf
+    assert crlf is None or b"\r" not in crlf
+
+
 def test_a_build_that_is_not_a_release_is_refused_without_draft(article_repo: Path,
                                                                 unblocked, tmp_path) -> None:
     rc, out, _ = run_cli("--root", str(article_repo), "release", "export",
