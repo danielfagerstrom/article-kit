@@ -426,6 +426,23 @@ def test_dry_run_reports_the_closure_and_writes_the_index(article_repo: Path, un
     assert "Shared.elsewhere" in index
 
 
+def test_dry_run_leaves_a_crlf_index_byte_identical(article_repo: Path, unblocked) -> None:
+    args = ("--root", str(article_repo), "release", "export", "--module", "line", "--dry-run")
+    path = article_repo / "Formalization" / "INDEX.md"
+    assert run_cli(*args)[0] == 0
+    lf = path.read_bytes()
+    assert b"\r" not in lf
+    # a Windows checkout under core.autocrlf holds the same text with CRLF endings
+    crlf = lf.replace(b"\n", b"\r\n")
+    path.write_bytes(crlf)
+    assert run_cli(*args)[0] == 0
+    assert path.read_bytes() == crlf
+    # an LF file stays LF
+    path.write_bytes(lf)
+    assert run_cli(*args)[0] == 0
+    assert path.read_bytes() == lf
+
+
 def test_a_build_that_is_not_a_release_is_refused_without_draft(article_repo: Path,
                                                                 unblocked, tmp_path) -> None:
     rc, out, _ = run_cli("--root", str(article_repo), "release", "export",

@@ -496,16 +496,3 @@ by hand. `RELEASE.md` item 5 already lets the author choose the VM; what is miss
 
 Records: Paper II's `CHANGELOG.md` `v0.1` entry; the build script was a session's scratch file.
 
----
-
-## `release export --dry-run`: the source checkout's `INDEX.md` shows as modified
-
-**Wanted by** hemigroup-causal-scale-space-classification (Paper II), release `v0.1`, 2026-12-08.
-
-The dry run regenerates `<lean>/INDEX.md` in the development checkout. On Windows with
-`core.autocrlf=true` the file is stored LF and checked out CRLF; the regenerated file is written LF,
-so `git status` reports it modified with no change in content, after every dry run. It had to be
-restored by hand three times in one release, and a session that commits with `-a` would commit noise.
-
-- **Suggested shape.** Leave the file alone when the regenerated text equals the old one up to line
-  endings; or write it with the line endings the file already has.
