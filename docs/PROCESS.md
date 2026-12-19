@@ -88,6 +88,9 @@ librarian. **Leaves** enough material for a draft, and the decision to start a r
 Run from the hub or anywhere, once:
 
 1. `gh repo create danielfagerstrom/<slug-name> --private`, clone to `C:\Users\danie\dev\<repo>`.
+   The queue's machine reads private repositories through the fine-grained GitHub token
+   `queue-github-token`, which lists repositories one by one: add the new repository to that token
+   in GitHub's settings, or every read of it fails with a 403.
 2. `linkage init --slug <slug> --title "<title>"`: the blueprint scaffolding, `linkage.toml` (its
    `[article]` table at `phase = "draft"`: set `parts`, and `site` once the hub gives the article
    a site slug), `draft/`, the session rules, `CLAUDE.md`, `README.md`, `CHANGELOG.md`, `notes/HANDOFF.md`, `adr/README.md`,
