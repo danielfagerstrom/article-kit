@@ -7,6 +7,11 @@ accumulates under Unreleased. A tag is what the article repositories pin: the re
 
 ## Unreleased
 
+- **`PROCESS.md` § 1 names the token a new private repository needs** (2026-12-19). The queue's
+  machine reads private repositories through the fine-grained token `queue-github-token`, which
+  lists repositories one by one; step 1 now says to add the new repository to it, or its reads fail
+  with a 403. `docs/PROCESS.md` § 1, step 1.
+
 - **`linkage boundary` can fail on a tagged name the guard does not print** (2026-12-09). A new opt-in
   key, `[boundary] every_tag = true`, reads every `\lean{}` tag of the whole blueprint text (parts
   files, proofs and remarks too; names tagged only in `\notready` nodes excepted) and reports
