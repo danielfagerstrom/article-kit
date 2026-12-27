@@ -58,7 +58,8 @@ name: Docs CI (reusable)
 # phase"), read by the first step from linkage.toml. A repository WITHOUT an `[article]` table
 # builds exactly as before: the paper, the blueprint unless `build_blueprint` is false, and a
 # deploy only when both built. One WITH the table builds the parts it lists that exist -- the
-# markdown draft (draft/*.md, rendered with pinned pandoc) among them -- and deploys when at
+# markdown draft (draft/*.md, rendered with pinned pandoc, with the local images it shows) among
+# them -- and deploys when at
 # least one built and none failed, so a repository at its draft or blueprint phase has its
 # drafts page without a workflow of its own. It also mirrors notes/ onto the drafts page (the
 # development head only, never a release). An anonymous repository never deploys.
@@ -479,6 +480,10 @@ jobs:
       # The markdown draft (PROCESS.md § 2), one HTML page per draft/*.md, for a repository
       # whose `[article]` lists the draft. Pandoc pinned and fetched from its release (never
       # `apt install pandoc`, whose version drifts); MathJax renders the mathematics.
+      # A local image the draft shows (`![..](../figures/x.png)`) is copied to draft-assets/
+      # at the place its relative link names from dist/draft/, so the link holds on the site
+      # as it does in the repository. An image that is missing, or whose link leaves the
+      # site's directory or lands on notes/ or blueprint/, fails the step.
       - name: Render the draft
         id: draft
         if: steps.decl.outputs.draft == 'true'
@@ -498,6 +503,44 @@ jobs:
               --metadata title="${name} (draft)" -o "draft-html/${name}.html"
           done
           ls -l draft-html
+          python3 - "$DRAFT_DIR" draft-html draft-assets <<'PY'
+          import posixpath
+          import re
+          import shutil
+          import sys
+          from html import unescape
+          from pathlib import Path
+          from urllib.parse import unquote, urlsplit
+
+          draft_dir, pages, out = (Path(a) for a in sys.argv[1:4])
+          failed = False
+          for page in sorted(pages.glob("*.html")):
+              text = page.read_text(encoding="utf-8")
+              for src in dict.fromkeys(re.findall(r'<img\b[^>]*?\ssrc="([^"]*)"', text)):
+                  url = urlsplit(unescape(src))
+                  if url.scheme or url.netloc or not url.path or url.path.startswith("/"):
+                      continue                    # a remote image: nothing to copy
+                  rel = unquote(url.path)
+                  # the page is dist/draft/<name>.html, so the link is read from dist/draft/
+                  target = posixpath.normpath(posixpath.join("draft", rel))
+                  if (target.startswith("../") or "/" not in target
+                          or target.split("/")[0] in ("notes", "blueprint")):
+                      print(f"::error::{page.name}: the image {src} would be published at "
+                            f"'{target}', outside what a draft may write on its site; keep "
+                            "images in a directory beside or inside the draft's")
+                      failed = True
+                      continue
+                  source = draft_dir / rel
+                  if not source.is_file():
+                      print(f"::error::{page.name}: the image {src} is not in the repository "
+                            f"(looked for {source.as_posix()})")
+                      failed = True
+                      continue
+                  (out / target).parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copyfile(source, out / target)
+                  print(f"{page.name}: {src} -> {target}")
+          sys.exit(1 if failed else 0)
+          PY
 
       # The repository's notes/ (plans, hand-overs, side results) on the drafts page, for a
       # repository with an `[article]` table, on the development head only: the declaration
@@ -715,6 +758,8 @@ jobs:
           if [ -d draft-html ]; then
             mkdir dist/draft
             cp draft-html/*.html dist/draft/
+            # the local images the drafts show, at the places their links name
+            [ ! -d draft-assets ] || cp -r draft-assets/. dist/
           fi
           [ ! -d extra-papers ] || cp extra-papers/*.pdf dist/
           if [ -d notes-html ]; then
@@ -819,6 +864,13 @@ jobs:
               [ -s "dist/$n" ] || { echo "::error::dist/$n is missing or empty"; exit 1; }
               grep -q "href=\"$n\"" dist/index.html || { echo "::error::index.html lacks the $n link"; exit 1; }
             done
+          fi
+          # every local image a draft shows
+          if [ -d draft-assets ]; then
+            while IFS= read -r f; do
+              n="${f#draft-assets/}"
+              [ -s "dist/$n" ] || { echo "::error::dist/$n is missing or empty — an image of the draft did not reach dist/"; exit 1; }
+            done < <(find draft-assets -type f)
           fi
           # every rendered note, and every file copied beside them
           if [ -d notes-html ]; then

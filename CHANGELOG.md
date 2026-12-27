@@ -7,6 +7,16 @@ accumulates under Unreleased. A tag is what the article repositories pin: the re
 
 ## Unreleased
 
+- **The drafts page shows the figures of a markdown draft** (2026-12-27). `docs.yml` rendered
+  `draft/*.md` to HTML and copied only the pages, so an image the draft shows
+  (`![..](../figures/x.png)`) was a broken link on the site: Paper III's three figures, the day
+  after they were drawn. The render step now copies every local image a rendered draft shows to
+  the place its relative link names from `dist/draft/`, so the link holds on the site as it does
+  in the repository, and `Validate dist/` checks that each arrived. A missing image fails the
+  step, and so does a link that leaves the site's directory, names a file at its root, or lands
+  on `notes/` or `blueprint/`. No input changes. `.github/workflows/docs.yml`,
+  `tests/test_docs_workflow.py`, `docs/LINKAGE.md` ("Parts and phase").
+
 - **`PROCESS.md` § 1 names the token a new private repository needs** (2026-12-19). The queue's
   machine reads private repositories through the fine-grained token `queue-github-token`, which
   lists repositories one by one; step 1 now says to add the new repository to it, or its reads fail
