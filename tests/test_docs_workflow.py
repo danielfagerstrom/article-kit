@@ -361,6 +361,76 @@ def test_a_draft_only_site_lists_and_validates_the_draft(tmp_path, real_run):
     assert out.returncode != 0 and "dist/draft/pyr.html is missing" in out.stdout
 
 
+def _draft_images(tmp_path: Path, real_run, html: str) -> subprocess.CompletedProcess[str]:
+    """Run the `Render the draft` step's image collector on one rendered page in tmp_path."""
+    m = re.search(r"""python3 - "\$DRAFT_DIR" draft-html draft-assets <<'PY'\n(.*?)\n\s*PY\n""",
+                  DOCS.read_text(encoding="utf-8"), re.S)
+    assert m, "docs.yml no longer collects the draft's images with an inline Python"
+    (tmp_path / "draft-html").mkdir(exist_ok=True)
+    (tmp_path / "draft-html" / "pyr.html").write_text(html, encoding="utf-8")
+    import sys
+    return real_run([sys.executable, "-c", textwrap.dedent(m.group(1)),
+                     "draft", "draft-html", "draft-assets"],
+                    cwd=tmp_path, capture_output=True, text=True, check=False)
+
+
+@needs_shell
+def test_the_local_images_of_a_draft_reach_the_site_where_its_links_point(tmp_path, real_run):
+    """`![..](../figures/a.png)` in draft/pyr.md is `../figures/a.png` from dist/draft/ too."""
+    for f in ("figures/a.png", "draft/img/b c.png"):
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / f).write_bytes(b"\x89PNG")
+    out = _draft_images(tmp_path, real_run,
+                        '<figure><img src="../figures/a.png" alt="A" /></figure>\n'
+                        '<img alt="B" src="img/b%20c.png?v=1" /><img src="../figures/a.png" />\n'
+                        '<img src="https://example.org/remote.png" /><img src="/abs.png" />\n')
+    assert out.returncode == 0, out.stdout + out.stderr
+    copied = sorted(p.relative_to(tmp_path / "draft-assets").as_posix()
+                    for p in (tmp_path / "draft-assets").rglob("*") if p.is_file())
+    assert copied == ["draft/img/b c.png", "figures/a.png"]
+    github = {"RUNNER_TEMP": tmp_path.as_posix(), "BUILD_WEB": "false", "CHANNEL_INPUT": "",
+              "GITHUB_REF": "refs/heads/main", "GITHUB_REF_NAME": "main",
+              "GITHUB_SHA": "abc1234", "GITHUB_REPOSITORY": "o/r"}
+
+    def step(name: str) -> subprocess.CompletedProcess[str]:
+        return _run(real_run, tmp_path, f'"$BASH" -eo pipefail "{_step(tmp_path, name).as_posix()}"',
+                    "paper/main.tex", "[]", **github)
+
+    out = step("Assemble dist/ (PDFs + web blueprint + index.html)")
+    assert out.returncode == 0, out.stdout + out.stderr
+    assert (tmp_path / "dist" / "figures" / "a.png").read_bytes() == b"\x89PNG"
+    assert (tmp_path / "dist" / "draft" / "img" / "b c.png").is_file()
+    assert (tmp_path / "dist" / "draft" / "pyr.html").is_file()
+    out = step("Validate dist/")
+    assert out.returncode == 0, out.stdout + out.stderr
+    (tmp_path / "dist" / "figures" / "a.png").unlink()
+    out = step("Validate dist/")
+    assert out.returncode != 0 and "dist/figures/a.png is missing" in out.stdout
+
+
+@pytest.mark.parametrize("src, said", [
+    ("../figures/gone.png", "is not in the repository"),
+    ("../../elsewhere/a.png", "outside what a draft may write"),   # leaves the site's directory
+    ("../a.png", "outside what a draft may write"),                # a file at the site's root
+    ("../notes/a.png", "outside what a draft may write"),          # the notes' directory
+    ("../blueprint/a.png", "outside what a draft may write"),      # the web blueprint's
+])
+def test_an_image_a_draft_cannot_publish_fails_the_render(tmp_path, real_run, src, said):
+    for f in ("a.png", "notes/a.png", "blueprint/a.png"):
+        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / f).write_bytes(b"\x89PNG")
+    (tmp_path / "draft").mkdir()
+    out = _draft_images(tmp_path, real_run, f'<img src="{src}" alt="x" />')
+    assert out.returncode == 1 and "::error::pyr.html" in out.stdout and said in out.stdout
+    assert not (tmp_path / "draft-assets").exists()
+
+
+def test_a_draft_without_local_images_copies_nothing(tmp_path, real_run):
+    (tmp_path / "draft").mkdir()
+    out = _draft_images(tmp_path, real_run, "<p>text</p><img src='https://example.org/a.png'>")
+    assert out.returncode == 0 and not (tmp_path / "draft-assets").exists()
+
+
 def test_the_seeded_caller_pins_one_release_and_follows_the_declaration(tmp_path):
     from linkage import scaffold
     root = tmp_path / "fresh"

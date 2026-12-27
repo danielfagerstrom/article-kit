@@ -1056,7 +1056,8 @@ The reusable workflows read the declaration themselves, so a caller passes nothi
 it. `docs.yml` reads `linkage.toml` with the runner's Python. A repository without the table
 builds exactly as before. One with it builds the listed parts that exist: the markdown drafts
 (`draft/*.md` except `README.md`, through pinned pandoc, to `draft/<name>.html` on the drafts
-page), the blueprint and the paper. It deploys when at least one of them built and none failed.
+page, with each local image a draft shows copied to where its relative link points), the
+blueprint and the paper. It deploys when at least one of them built and none failed.
 It deploys only to a slug the table declares (`site`, or a module's), and never for an anonymous
 repository. `manifest.yml` writes the projection into the hub as `article-<slug>.json` on every
 run that is not a dry run. It emits the blueprint manifest only where there is a blueprint, and
